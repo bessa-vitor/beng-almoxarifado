@@ -1051,7 +1051,7 @@ function applyPermissions(){
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('btn-novo-item').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('nav-relatorio').style.display = isAdmin ? 'flex' : 'none';
-  document.getElementById('btn-config').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('btn-config').classList.toggle('hidden', !isAdmin);
   document.getElementById('btn-tipo-entrada').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('btn-tipo-ajuste').style.display = isAdmin ? 'flex' : 'none';
   if (!isAdmin) setTipoMov('saida');
