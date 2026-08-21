@@ -1873,7 +1873,7 @@ function populateAutocompleteLists(){
 function buildObraOptions(includeAlmoxarifado){
   const nomes = includeAlmoxarifado ? ['Almoxarifado Central', ...obras.map(o => o.nome)] : obras.map(o => o.nome);
   if (nomes.length === 0){
-    return '<option value="">Cadastre uma obra em Relatório</option>';
+    return '<option value="">Cadastre uma obra na engrenagem (⚙️) no topo</option>';
   }
   return nomes.map(nome => `<option value="${escapeHtml(nome)}">${escapeHtml(nome)}</option>`).join('');
 }
