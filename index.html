@@ -969,7 +969,10 @@ function startListeners(){
     renderMateriais();
     populateMovItemSelect();
     populateFornecedorFilter();
-    if (currentUser && currentUser.role === 'admin') renderRelatorio();
+    if (currentUser && currentUser.role === 'admin'){
+      renderRelatorio();
+      renderObrasList();
+    }
   }, err => { console.error('Erro ao ler itens:', err); showToast('Erro ao carregar itens'); });
 
   if (unsubMovs) unsubMovs();
@@ -1151,11 +1154,10 @@ function renderDashboard(){
 
   const wrap = document.getElementById('dash-movimentacoes');
   const ultimas = movimentacoes.slice(0,5);
-  if (ultimas.length === 0){
-    wrap.innerHTML = '<div class="empty-state">Nenhuma movimentação registrada ainda.</div>';
-    return;
-  }
-  wrap.innerHTML = ultimas.map(renderMoveRow).join('');
+  wrap.innerHTML = ultimas.length === 0
+    ? '<div class="empty-state">Nenhuma movimentação registrada ainda.</div>'
+    : ultimas.map(renderMoveRow).join('');
+
   renderObraDashboard();
 }
 
@@ -1955,13 +1957,25 @@ function renderObrasList(){
     wrap.innerHTML = '<div class="empty-state">Nenhuma obra cadastrada ainda.</div>';
     return;
   }
-  wrap.innerHTML = obras.map(o => `
+  wrap.innerHTML = obras.map(o => {
+    const qtdItensLa = itens.filter(i =>
+      (i.categoria === 'Ferramenta' || i.categoria === 'Equipamento') &&
+      (i.localizacaoAtual || 'Almoxarifado Central') === o.nome
+    ).length;
+    const badge = qtdItensLa > 0
+      ? `<span class="tag low" style="margin-right:8px;">${qtdItensLa} ferramenta${qtdItensLa > 1 ? 's' : ''}</span>`
+      : '';
+    return `
     <div class="obra-row">
       <span>${escapeHtml(o.nome)}</span>
-      <button onclick="handleDeleteObra('${o.id}', '${escapeHtml(o.nome).replace(/'/g,"\\'")}')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-      </button>
-    </div>`).join('');
+      <div style="display:flex;align-items:center;">
+        ${badge}
+        <button onclick="handleDeleteObra('${o.id}', '${escapeHtml(o.nome).replace(/'/g,"\\'")}')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function renderRelatorio(){
