@@ -6,6 +6,7 @@
 <title>Almoxarifado | Controle de Estoque</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root{
     --primary:#1F4E2C;
@@ -287,6 +288,19 @@
     width:100%;padding:13px;border:1.5px solid var(--primary);border-radius:var(--radius-sm);background:transparent;
     color:var(--primary);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;
   }
+  .obra-dash-group{margin-bottom:16px;}
+  .obra-dash-group h4{font-size:12px;text-transform:uppercase;letter-spacing:0.02em;color:var(--text-faint);font-weight:700;margin:0 0 8px;}
+  .obra-dash-row{
+    display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:7px;
+  }
+  .obra-dash-row .od-name{font-size:13px;font-weight:600;color:var(--text);}
+  .obra-dash-row .od-sub{font-size:11px;color:var(--text-muted);}
+  .obra-dash-row .od-qty{font-size:13.5px;font-weight:800;color:var(--primary-dark);white-space:nowrap;}
+  .btn-import{
+    width:44px;height:44px;border-radius:var(--radius-sm);background:var(--surface);color:var(--primary);
+    border:1.5px solid var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
 
   /* ---------- BOTTOM NAV ---------- */
   .bottomnav{
@@ -434,6 +448,12 @@
           <a onclick="goTo('movimentacao')">ver tudo</a>
         </div>
         <div id="dash-movimentacoes"></div>
+
+        <div class="section-head"><h3>Estoque por obra</h3></div>
+        <div class="field">
+          <select id="dash-obra-select" onchange="renderObraDashboard()"></select>
+        </div>
+        <div id="dash-obra-resultado"></div>
       </section>
 
       <!-- MATERIAIS -->
@@ -443,9 +463,16 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="search-item" placeholder="Buscar item..." oninput="renderMateriais()">
           </div>
+          <button class="btn-import hidden" id="btn-importar" onclick="document.getElementById('import-file-input').click()" title="Importar planilha">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <input type="file" id="import-file-input" class="hidden" accept=".xlsx,.xls,.csv" onchange="handleImportFile(event)">
           <button class="fab-add" id="btn-novo-item" onclick="openItemModal()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
+        </div>
+        <div class="hidden" id="wrap-modelo-planilha" style="margin:-8px 0 14px;">
+          <a onclick="baixarModeloPlanilha()" style="font-size:12px;color:var(--primary);font-weight:600;cursor:pointer;">Baixar modelo de planilha para importação</a>
         </div>
         <div class="cat-filters" id="cat-filters">
           <button class="cat-chip active" data-cat="Todos" onclick="filterCat('Todos')">Todos</button>
@@ -582,7 +609,8 @@
 
         <div id="lista-relatorio"></div>
 
-        <button class="btn-primary" style="margin-top:16px;" onclick="window.print()">Imprimir / Exportar relatório</button>
+        <button class="btn-outline no-print" style="margin-top:16px;" onclick="exportarRelatorioExcel()">Exportar em Excel (.xlsx)</button>
+        <button class="btn-primary" style="margin-top:10px;" onclick="window.print()">Imprimir / Exportar em PDF</button>
       </section>
     </main>
 
@@ -856,6 +884,24 @@ async function saveItem(item){
   return ref.id;
 }
 
+// Grava vários itens de uma vez (importação de planilha) usando writeBatch —
+// mais rápido e mais econômico que chamar saveItem() em loop. O Firestore
+// limita 500 operações por batch, então divide em lotes menores por segurança.
+async function importarItensEmLote(listaDeItens){
+  const { db, doc, collection, writeBatch } = window.fb;
+  const TAMANHO_LOTE = 400;
+
+  for (let i = 0; i < listaDeItens.length; i += TAMANHO_LOTE){
+    const pedaco = listaDeItens.slice(i, i + TAMANHO_LOTE);
+    const batch = writeBatch(db);
+    pedaco.forEach(item => {
+      const ref = doc(collection(db, 'itens'));
+      batch.set(ref, item);
+    });
+    await batch.commit();
+  }
+}
+
 // Registra uma movimentação e atualiza o item afetado numa transaction
 // (entrada/saída ajustam o estoque; transferência move a localização e,
 // opcionalmente, o status — ver mov.novoStatus; ajuste corrige o estoque
@@ -1052,6 +1098,8 @@ function applyPermissions(){
   document.getElementById('btn-novo-item').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('nav-relatorio').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('btn-config').classList.toggle('hidden', !isAdmin);
+  document.getElementById('btn-importar').classList.toggle('hidden', !isAdmin);
+  document.getElementById('wrap-modelo-planilha').classList.toggle('hidden', !isAdmin);
   document.getElementById('btn-tipo-entrada').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('btn-tipo-ajuste').style.display = isAdmin ? 'flex' : 'none';
   if (!isAdmin) setTipoMov('saida');
@@ -1108,6 +1156,60 @@ function renderDashboard(){
     return;
   }
   wrap.innerHTML = ultimas.map(renderMoveRow).join('');
+  renderObraDashboard();
+}
+
+// Mostra, para a obra selecionada: as ferramentas/equipamentos atualmente lá
+// e o total histórico de saídas (materiais entregues) para aquela obra.
+function renderObraDashboard(){
+  const select = document.getElementById('dash-obra-select');
+  const wrap = document.getElementById('dash-obra-resultado');
+  if (!select || !wrap) return;
+  const obraSelecionada = select.value;
+
+  if (!obraSelecionada){
+    wrap.innerHTML = '<div class="empty-state">Selecione uma obra para ver o que está lá.</div>';
+    return;
+  }
+
+  const ferramentasLa = itens.filter(i =>
+    (i.categoria === 'Ferramenta' || i.categoria === 'Equipamento') &&
+    (i.localizacaoAtual || 'Almoxarifado Central') === obraSelecionada
+  );
+
+  const totaisSaida = {};
+  movimentacoes
+    .filter(m => m.tipo === 'saida' && m.obra === obraSelecionada)
+    .forEach(m => {
+      totaisSaida[m.itemId] = (totaisSaida[m.itemId] || 0) + (Number(m.quantidade) || 0);
+    });
+  const materiaisEntregues = Object.entries(totaisSaida)
+    .map(([itemId, total]) => ({ item: itens.find(i => i.id === itemId), total }))
+    .filter(x => x.item);
+
+  let html = '';
+
+  html += '<div class="obra-dash-group"><h4>Ferramentas/equipamentos nessa obra</h4>';
+  html += ferramentasLa.length === 0
+    ? '<div class="empty-state">Nenhuma ferramenta/equipamento nessa obra.</div>'
+    : ferramentasLa.map(i => `
+        <div class="obra-dash-row">
+          <div><div class="od-name">${escapeHtml(i.nome)}</div><div class="od-sub">${escapeHtml(i.status || 'Disponível')}</div></div>
+          <div class="od-qty">${i.estoqueAtual} ${i.unidade}</div>
+        </div>`).join('');
+  html += '</div>';
+
+  html += '<div class="obra-dash-group"><h4>Total de materiais entregues (histórico)</h4>';
+  html += materiaisEntregues.length === 0
+    ? '<div class="empty-state">Nenhuma saída registrada para essa obra ainda.</div>'
+    : materiaisEntregues.map(x => `
+        <div class="obra-dash-row">
+          <div class="od-name">${escapeHtml(x.item.nome)}</div>
+          <div class="od-qty">${x.total} ${x.item.unidade}</div>
+        </div>`).join('');
+  html += '</div>';
+
+  wrap.innerHTML = html;
 }
 
 const ICON_IN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
@@ -1354,6 +1456,149 @@ async function handleSaveItem(){
     console.error(e);
     showToast('Erro ao salvar item');
   }
+}
+
+/* =========================================================================
+   IMPORTAÇÃO EM MASSA — cadastra vários itens de uma vez a partir de uma
+   planilha .xlsx/.xls/.csv. Colunas aceitas (nomes flexíveis, sem acento
+   também funciona): Nome, Categoria, Unidade, Fornecedor, Estoque Atual,
+   Estoque Mínimo, Localização, Status, Propriedade.
+   ========================================================================= */
+
+const CATEGORIAS_VALIDAS = ['Insumo', 'Ferramenta', 'Equipamento', 'EPI'];
+
+function normalizarChave(str){
+  return String(str || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // remove acentos
+}
+
+// Acha o valor de uma linha da planilha testando vários nomes possíveis de coluna.
+function pegarCampo(linha, ...nomesPossiveis){
+  const chaves = Object.keys(linha);
+  for (const nomeAlvo of nomesPossiveis){
+    const alvoNorm = normalizarChave(nomeAlvo);
+    const chaveEncontrada = chaves.find(k => normalizarChave(k) === alvoNorm);
+    if (chaveEncontrada !== undefined) return linha[chaveEncontrada];
+  }
+  return '';
+}
+
+function baixarModeloPlanilha(){
+  const dados = [
+    { 'Nome': 'Cimento CP-II 50kg', 'Categoria': 'Insumo', 'Unidade': 'Saco', 'Fornecedor': 'Votorantim Cimentos', 'Estoque Atual': 100, 'Estoque Mínimo': 30, 'Localização': '', 'Status': '', 'Propriedade': '' },
+    { 'Nome': 'Furadeira de Impacto', 'Categoria': 'Ferramenta', 'Unidade': 'Un', 'Fornecedor': 'Casa do Construtor', 'Estoque Atual': 3, 'Estoque Mínimo': 1, 'Localização': 'Almoxarifado Central', 'Status': 'Disponível', 'Propriedade': 'Própria' },
+  ];
+  const ws = XLSX.utils.json_to_sheet(dados);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Itens');
+  XLSX.writeFile(wb, 'modelo-importacao-itens.xlsx');
+}
+
+function handleImportFile(evt){
+  const file = evt.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async function(e){
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
+      const linhas = XLSX.utils.sheet_to_json(primeiraAba, { defval: '' });
+
+      if (linhas.length === 0){
+        showToast('Planilha vazia ou em formato não reconhecido');
+        return;
+      }
+
+      const itensParaImportar = [];
+      const linhasIgnoradas = [];
+
+      linhas.forEach((linha, idx) => {
+        const nome = String(pegarCampo(linha, 'Nome', 'Item', 'Nome do item', 'Produto')).trim();
+        if (!nome){ linhasIgnoradas.push(idx + 2); return; }
+
+        let categoria = String(pegarCampo(linha, 'Categoria', 'Tipo')).trim();
+        const categoriaMatch = CATEGORIAS_VALIDAS.find(c => c.toLowerCase() === categoria.toLowerCase());
+        categoria = categoriaMatch || 'Insumo';
+        const isTool = categoria === 'Ferramenta' || categoria === 'Equipamento';
+
+        const unidade = String(pegarCampo(linha, 'Unidade', 'Un', 'Unidade de medida')).trim() || 'Un';
+        const fornecedor = String(pegarCampo(linha, 'Fornecedor')).trim();
+        const estoqueAtual = Number(pegarCampo(linha, 'Estoque Atual', 'Estoque', 'Quantidade', 'Qtd')) || 0;
+        const estoqueMinimo = Number(pegarCampo(linha, 'Estoque Mínimo', 'Estoque Minimo', 'Minimo', 'Mínimo', 'Ponto de ressuprimento')) || 0;
+
+        const localizacaoAtual = isTool ? (String(pegarCampo(linha, 'Localização', 'Localizacao', 'Local')).trim() || 'Almoxarifado Central') : null;
+        const statusBruto = String(pegarCampo(linha, 'Status')).trim();
+        const statusValido = ['Disponível', 'Em uso', 'Manutenção', 'Devolvido'].find(s => s.toLowerCase() === statusBruto.toLowerCase());
+        const status = isTool ? (statusValido || 'Disponível') : null;
+        const propriedadeBruta = String(pegarCampo(linha, 'Propriedade', 'Tipo de propriedade')).trim();
+        const tipoPropriedade = isTool ? (propriedadeBruta.toLowerCase() === 'alugada' ? 'Alugada' : 'Própria') : null;
+
+        itensParaImportar.push({
+          nome, categoria, unidade, fornecedor, estoqueAtual, estoqueMinimo,
+          localizacaoAtual, status, tipoPropriedade, foto: null
+        });
+      });
+
+      if (itensParaImportar.length === 0){
+        showToast('Nenhuma linha válida encontrada (verifique a coluna "Nome")');
+        return;
+      }
+
+      showToast(`Importando ${itensParaImportar.length} itens...`);
+      await importarItensEmLote(itensParaImportar);
+
+      let msg = `${itensParaImportar.length} itens importados com sucesso!`;
+      if (linhasIgnoradas.length > 0){
+        msg += `\n\nLinhas ignoradas (sem nome preenchido): ${linhasIgnoradas.join(', ')}`;
+      }
+      alert(msg);
+    } catch (err) {
+      console.error(err);
+      alert('Não consegui ler essa planilha. Confira se o formato está certo (baixe o modelo pra comparar).');
+    } finally {
+      evt.target.value = '';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* =========================================================================
+   RELATÓRIO — exportar em Excel
+   ========================================================================= */
+
+function exportarRelatorioExcel(){
+  const ini = document.getElementById('rel-data-ini').value;
+  const fim = document.getElementById('rel-data-fim').value;
+  const fornecedor = document.getElementById('rel-fornecedor').value;
+
+  let entradas = movimentacoes.filter(m => m.tipo === 'entrada');
+  if (ini) entradas = entradas.filter(m => m.data >= ini);
+  if (fim) entradas = entradas.filter(m => m.data <= fim);
+  if (fornecedor) entradas = entradas.filter(m => m.fornecedor === fornecedor);
+
+  if (entradas.length === 0){
+    showToast('Nenhum recebimento para exportar com esse filtro');
+    return;
+  }
+
+  const linhas = entradas.map(m => {
+    const item = itens.find(i => i.id === m.itemId);
+    return {
+      'Item': item ? item.nome : 'Item removido',
+      'Quantidade': m.quantidade,
+      'Unidade': item ? item.unidade : '',
+      'Fornecedor': m.fornecedor || '',
+      'Recebido por': m.responsavel,
+      'Data': fmtDate(m.data)
+    };
+  });
+
+  const ws = XLSX.utils.json_to_sheet(linhas);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Recebimentos');
+  XLSX.writeFile(wb, `relatorio-recebimento-${hojeStr}.xlsx`);
 }
 
 /* =========================================================================
@@ -1659,6 +1904,8 @@ function populateObraSelects(){
   fillObraSelect(document.getElementById('mov-obra-destino'), true, 'Selecione o destino');
   fillObraSelect(document.getElementById('qt-destino'), true, null);
   fillObraSelect(document.getElementById('item-localizacao'), true, null);
+  fillObraSelect(document.getElementById('dash-obra-select'), true, null);
+  renderObraDashboard();
 }
 
 async function handleAddObra(){
@@ -1679,6 +1926,18 @@ async function handleAddObra(){
 }
 
 async function handleDeleteObra(obraId, nome){
+  // Só deixa remover se não houver mais nenhuma ferramenta/equipamento
+  // localizado ali — precisa transferir tudo pra outro lugar primeiro.
+  const itensNaObra = itens.filter(i =>
+    (i.categoria === 'Ferramenta' || i.categoria === 'Equipamento') &&
+    (i.localizacaoAtual || 'Almoxarifado Central') === nome
+  );
+  if (itensNaObra.length > 0){
+    const listaNomes = itensNaObra.map(i => i.nome).join(', ');
+    alert(`Não dá pra remover "${nome}" ainda — tem ferramenta/equipamento lá: ${listaNomes}.\n\nTransfira esses itens pra outro local (Movimentar > Transferir, ou o botão "Transferir" no card do item) e tente remover de novo.`);
+    return;
+  }
+
   if (!confirm(`Remover a obra "${nome}" da lista? Isso não apaga movimentações já registradas com esse nome.`)) return;
   try {
     await deleteObra(obraId);
@@ -1791,7 +2050,7 @@ document.querySelectorAll('#logo-login, #logo-topbar, #logo-print').forEach(img 
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
   import {
     getFirestore, collection, doc, setDoc, updateDoc, getDoc, deleteDoc,
-    onSnapshot, query, orderBy, runTransaction
+    onSnapshot, query, orderBy, runTransaction, writeBatch
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -1809,7 +2068,7 @@ document.querySelectorAll('#logo-login, #logo-topbar, #logo-print').forEach(img 
 
   window.fb = {
     auth, db, collection, doc, setDoc, updateDoc, getDoc, deleteDoc,
-    onSnapshot, query, orderBy, runTransaction,
+    onSnapshot, query, orderBy, runTransaction, writeBatch,
     signInWithEmailAndPassword, signOut
   };
 
