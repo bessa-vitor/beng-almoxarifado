@@ -21,6 +21,8 @@
     --success:#2E6B3E;
     --transfer:#3D6FA0;
     --transfer-tint:#E8F0F7;
+    --adjust:#7A5FB5;
+    --adjust-tint:#EFEAF7;
     --bg:#F4F6F4;
     --surface:#FFFFFF;
     --text:#1B231D;
@@ -158,6 +160,7 @@
   .move-icon.in{background:var(--primary-tint);color:var(--primary);}
   .move-icon.out{background:var(--warning-tint);color:var(--accent);}
   .move-icon.transfer{background:var(--transfer-tint);color:var(--transfer);}
+  .move-icon.adjust{background:var(--adjust-tint);color:var(--adjust);}
   .move-info{flex:1;min-width:0;}
   .move-info .m-title{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .move-info .m-sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
@@ -165,6 +168,7 @@
   .move-qty.in{color:var(--success);}
   .move-qty.out{color:var(--accent);}
   .move-qty.transfer{color:var(--transfer);}
+  .move-qty.adjust{color:var(--adjust);}
   .empty-state{text-align:center;padding:30px 16px;color:var(--text-faint);font-size:13px;}
 
   /* ---------- MATERIAIS ---------- */
@@ -221,11 +225,21 @@
     margin-top:6px;padding:5px 10px;border-radius:8px;border:1.5px solid var(--transfer);background:var(--transfer-tint);
     color:var(--transfer);font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;
   }
+  .obra-row{
+    display:flex;align-items:center;justify-content:space-between;background:var(--surface);
+    border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:8px;
+  }
+  .obra-row span{font-size:13.5px;font-weight:600;color:var(--text);}
+  .obra-row button{background:none;border:none;color:var(--text-faint);padding:4px;display:flex;}
+  .detail-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px;}
+  .detail-info .di-card{background:var(--bg);border-radius:var(--radius-sm);padding:10px 12px;}
+  .detail-info .di-label{font-size:10.5px;color:var(--text-faint);text-transform:uppercase;font-weight:700;letter-spacing:0.02em;}
+  .detail-info .di-value{font-size:14px;font-weight:700;color:var(--text);margin-top:2px;}
   .item-stock .qty{font-size:17px;font-weight:800;color:var(--text);}
   .item-stock .unit{font-size:11px;color:var(--text-faint);}
 
   /* ---------- MOVIMENTAÇÃO ---------- */
-  .type-toggle{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px;}
+  .type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;}
   .type-btn{
     padding:11px 4px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);
     font-size:12px;font-weight:700;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
@@ -233,6 +247,7 @@
   .type-btn.active.in{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-dark);}
   .type-btn.active.out{background:var(--warning-tint);border-color:var(--accent);color:#8a6522;}
   .type-btn.active.transfer{background:var(--transfer-tint);border-color:var(--transfer);color:var(--transfer);}
+  .type-btn.active.adjust{background:var(--adjust-tint);border-color:var(--adjust);color:var(--adjust);}
 
   .card-form{background:var(--surface);border-radius:var(--radius);padding:18px 16px;box-shadow:var(--shadow);border:1px solid var(--border);}
   .btn-block{
@@ -242,6 +257,7 @@
   .btn-block.in{background:var(--primary);}
   .btn-block.out{background:var(--accent);box-shadow:0 4px 12px rgba(200,150,62,0.3);}
   .btn-block.transfer{background:var(--transfer);box-shadow:0 4px 12px rgba(61,111,160,0.3);}
+  .btn-block.adjust{background:var(--adjust);box-shadow:0 4px 12px rgba(122,95,181,0.3);}
 
   .history-item{
     background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
@@ -323,7 +339,7 @@
 
   .print-header{display:none;}
   @media print{
-    .topbar,.bottomnav,.toolbar,.cat-filters,#screen-relatorio .filter-row,#screen-relatorio .btn-outline,#screen-relatorio .btn-primary{display:none !important;}
+    .topbar,.bottomnav,.toolbar,.cat-filters,.no-print,#screen-relatorio .filter-row,#screen-relatorio .btn-outline,#screen-relatorio .btn-primary{display:none !important;}
     body,#app{background:#fff;}
     main{padding:0;}
     .print-header{
@@ -377,6 +393,9 @@
       </div>
       <div class="user-chip">
         <div class="avatar" id="user-avatar">JS</div>
+        <button class="logout-btn hidden" id="btn-config" onclick="openConfig()" title="Obras / Locais">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
         <button class="logout-btn" onclick="doLogout()" title="Sair">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
@@ -460,6 +479,10 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
             Transferir
           </button>
+          <button class="type-btn adjust" id="btn-tipo-ajuste" onclick="setTipoMov('ajuste')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+            Ajustar
+          </button>
         </div>
 
         <div class="card-form">
@@ -467,7 +490,7 @@
             <label>Item</label>
             <select id="mov-item" onchange="handleMovItemChange()"></select>
           </div>
-          <div class="field-row">
+          <div class="field-row" id="wrap-qtd">
             <div class="field">
               <label>Quantidade</label>
               <input type="number" id="mov-qtd" min="0" step="0.01" placeholder="0">
@@ -477,25 +500,39 @@
               <input type="date" id="mov-data">
             </div>
           </div>
+          <div class="field hidden" id="wrap-contado">
+            <label>Estoque contado (físico)</label>
+            <input type="number" id="mov-contado" min="0" step="0.01" placeholder="Quantidade que você contou agora">
+          </div>
+          <div class="field hidden" id="wrap-motivo">
+            <label>Motivo do ajuste</label>
+            <select id="mov-motivo">
+              <option value="Erro de lançamento">Erro de lançamento anterior</option>
+              <option value="Perda">Perda</option>
+              <option value="Quebra/Avaria">Quebra/Avaria</option>
+              <option value="Sobra/Achado">Sobra encontrada</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
           <div class="field" id="wrap-fornecedor">
             <label>Fornecedor</label>
-            <input type="text" id="mov-fornecedor" placeholder="Nome do fornecedor">
+            <input type="text" id="mov-fornecedor" placeholder="Nome do fornecedor" list="lista-fornecedores">
           </div>
           <div class="field" id="wrap-obra">
             <label>Obra / Frente de serviço</label>
-            <input type="text" id="mov-obra" placeholder="Ex: Residencial Brisas">
+            <select id="mov-obra"></select>
           </div>
           <div class="field hidden" id="wrap-obra-origem">
             <label>Obra de origem</label>
-            <input type="text" id="mov-obra-origem" placeholder="De onde o item está saindo">
+            <input type="text" id="mov-obra-origem" readonly>
           </div>
           <div class="field hidden" id="wrap-obra-destino">
             <label>Obra de destino</label>
-            <input type="text" id="mov-obra-destino" placeholder="Para onde o item vai">
+            <select id="mov-obra-destino"></select>
           </div>
           <div class="field">
             <label id="lbl-responsavel">Retirado por</label>
-            <input type="text" id="mov-responsavel" placeholder="Nome de quem retirou/entregou">
+            <input type="text" id="mov-responsavel" placeholder="Nome de quem retirou/entregou" list="lista-responsaveis">
           </div>
           <button class="btn-block in" id="btn-salvar-mov" onclick="handleSaveMovimentacao()">Registrar entrada</button>
         </div>
@@ -503,6 +540,11 @@
         <div class="section-head"><h3>Histórico recente</h3></div>
         <div id="lista-movimentacoes"></div>
       </section>
+
+      <datalist id="lista-responsaveis"></datalist>
+      <datalist id="lista-fornecedores"></datalist>
+
+
 
       <!-- RELATÓRIO DE RECEBIMENTO -->
       <section id="screen-relatorio" class="screen">
@@ -513,6 +555,7 @@
             <div class="p-sub">BENG Construtora · Almoxarifado</div>
           </div>
         </div>
+
         <div class="filter-row">
           <div class="field" style="margin-bottom:0;">
             <label>De</label>
@@ -603,22 +646,35 @@
       <div class="field">
         <label>Unidade</label>
         <select id="item-unidade">
-          <option value="Un">Un</option>
+          <option value="Un">Un (unidade)</option>
           <option value="Kg">Kg</option>
+          <option value="Ton">Ton (tonelada)</option>
           <option value="Saco">Saco</option>
-          <option value="Metro">Metro</option>
+          <option value="Metro">Metro (m)</option>
+          <option value="m²">m² (metro quadrado)</option>
+          <option value="m³">m³ (metro cúbico)</option>
           <option value="Litro">Litro</option>
+          <option value="Galão">Galão</option>
+          <option value="Caixa">Caixa</option>
+          <option value="Pacote">Pacote</option>
+          <option value="Fardo">Fardo</option>
+          <option value="Rolo">Rolo</option>
+          <option value="Barra">Barra</option>
+          <option value="Peça">Peça</option>
+          <option value="Par">Par</option>
+          <option value="Lata">Lata</option>
+          <option value="Milheiro">Milheiro (1000 un)</option>
         </select>
       </div>
     </div>
     <div class="field">
       <label>Fornecedor</label>
-      <input type="text" id="item-fornecedor" placeholder="Nome do fornecedor principal">
+      <input type="text" id="item-fornecedor" placeholder="Nome do fornecedor principal" list="lista-fornecedores">
     </div>
     <div class="hidden" id="item-tool-fields">
       <div class="field">
         <label>Localização atual</label>
-        <input type="text" id="item-localizacao" placeholder="Ex: Almoxarifado Central">
+        <select id="item-localizacao"></select>
       </div>
       <div class="field-row">
         <div class="field">
@@ -666,7 +722,7 @@
     <p id="qt-item-info" style="margin:-8px 0 16px;font-size:13px;color:var(--text-muted);"></p>
     <div class="field">
       <label>Nova localização / obra</label>
-      <input type="text" id="qt-destino" placeholder="Ex: Residencial Brisas">
+      <select id="qt-destino"></select>
     </div>
     <div class="field">
       <label>Novo status</label>
@@ -679,9 +735,71 @@
     </div>
     <div class="field">
       <label>Responsável pela transferência</label>
-      <input type="text" id="qt-responsavel" placeholder="Nome de quem está transferindo">
+      <input type="text" id="qt-responsavel" placeholder="Nome de quem está transferindo" list="lista-responsaveis">
     </div>
     <button class="btn-block transfer" onclick="handleQuickTransfer()">Confirmar transferência</button>
+  </div>
+</div>
+
+<!-- MODAL DETALHE / HISTÓRICO DO ITEM -->
+<div class="modal-overlay hidden" id="modal-item-detail">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3 id="detail-item-nome">Item</h3>
+      <button class="modal-close" onclick="closeItemDetail()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="detail-info">
+      <div class="di-card">
+        <div class="di-label">Estoque atual</div>
+        <div class="di-value" id="detail-estoque">—</div>
+      </div>
+      <div class="di-card">
+        <div class="di-label">Estoque mínimo</div>
+        <div class="di-value" id="detail-minimo">—</div>
+      </div>
+      <div class="di-card">
+        <div class="di-label">Categoria</div>
+        <div class="di-value" id="detail-categoria">—</div>
+      </div>
+      <div class="di-card">
+        <div class="di-label" id="detail-extra-label">Fornecedor</div>
+        <div class="di-value" id="detail-extra-value">—</div>
+      </div>
+    </div>
+
+    <button class="btn-primary hidden" id="btn-editar-item-detail" style="margin:16px 0 4px;" onclick="editFromDetail()">Editar item</button>
+
+    <div class="section-head"><h3>Histórico deste item</h3></div>
+    <div id="item-detail-historico"></div>
+  </div>
+</div>
+
+<!-- MODAL CONFIGURAÇÕES — Obras / Locais -->
+<div class="modal-overlay hidden" id="modal-config">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3>Obras / Locais</h3>
+      <button class="modal-close" onclick="closeConfig()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="margin:-8px 0 16px;font-size:13px;color:var(--text-muted);">
+      Obras, canteiros ou outros locais (depósitos, filiais) usados nas movimentações e transferências.
+      "Almoxarifado Central" já vem pronto e não pode ser removido.
+    </p>
+    <div class="field-row" style="align-items:flex-end;">
+      <div class="field" style="margin-bottom:0;">
+        <label>Novo local</label>
+        <input type="text" id="nova-obra-nome" placeholder="Ex: Residencial Brisas">
+      </div>
+      <button class="btn-outline" style="width:auto;padding:13px 18px;" onclick="handleAddObra()">Adicionar</button>
+    </div>
+    <div id="lista-obras" style="margin-top:16px;"></div>
   </div>
 </div>
 
@@ -699,6 +817,11 @@ const LOGO_BENG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaAAAACACAYAAAB
 
 let currentUser = null; // { uid, nome, role: 'admin' | 'solicitante' }
 
+// E-mails que sempre entram como Admin, mesmo no primeiro login — evita ter
+// que editar o Firestore manualmente para promover alguém. Para adicionar
+// mais admins fixos, é só incluir o e-mail aqui (minúsculo).
+const ADMIN_EMAILS = ['vitor@bengconstrutora.com.br'];
+
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function todayISO(){ return new Date().toISOString().slice(0,10); }
 function fmtDate(iso){
@@ -711,6 +834,7 @@ const hojeStr = todayISO();
 // mais abaixo). Os arrays começam vazios e são preenchidos automaticamente após o login.
 let itens = [];
 let movimentacoes = [];
+let obras = [];
 
 let currentTipoMov = 'entrada';
 let currentCatFilter = 'Todos';
@@ -734,7 +858,8 @@ async function saveItem(item){
 
 // Registra uma movimentação e atualiza o item afetado numa transaction
 // (entrada/saída ajustam o estoque; transferência move a localização e,
-// opcionalmente, o status — ver mov.novoStatus).
+// opcionalmente, o status — ver mov.novoStatus; ajuste corrige o estoque
+// para o valor contado fisicamente).
 async function saveMovimentacao(mov){
   const { db, doc, collection, runTransaction } = window.fb;
   const movRef = doc(collection(db, 'movimentacoes'));
@@ -749,6 +874,8 @@ async function saveMovimentacao(mov){
     if (mov.tipo === 'transferencia'){
       updates.localizacaoAtual = mov.obraDestino;
       if (mov.novoStatus) updates.status = mov.novoStatus;
+    } else if (mov.tipo === 'ajuste'){
+      updates.estoqueAtual = Number(mov.quantidadeNova) || 0;
     } else {
       const qtd = Number(mov.quantidade) || 0;
       const atual = Number(itemData.estoqueAtual) || 0;
@@ -763,6 +890,20 @@ async function saveMovimentacao(mov){
   return movRef.id;
 }
 
+// Cria uma nova obra cadastrada (lista fixa usada nos formulários de
+// movimentação, em vez de texto livre).
+async function saveObra(nome){
+  const { db, doc, collection, setDoc } = window.fb;
+  const ref = doc(collection(db, 'obras'));
+  await setDoc(ref, { nome });
+  return ref.id;
+}
+
+async function deleteObra(obraId){
+  const { db, doc, deleteDoc } = window.fb;
+  await deleteDoc(doc(db, 'obras', obraId));
+}
+
 /* =========================================================================
    LEITURA EM TEMPO REAL — mantém `itens` e `movimentacoes` sincronizados
    com o Firestore e re-renderiza a tela sempre que algo muda.
@@ -770,6 +911,7 @@ async function saveMovimentacao(mov){
 
 let unsubItens = null;
 let unsubMovs = null;
+let unsubObras = null;
 
 function startListeners(){
   const { db, collection, onSnapshot, query, orderBy } = window.fb;
@@ -790,15 +932,26 @@ function startListeners(){
     movimentacoes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderDashboard();
     renderMovimentacoes();
+    populateAutocompleteLists();
     if (currentUser && currentUser.role === 'admin') renderRelatorio();
   }, err => { console.error('Erro ao ler movimentações:', err); showToast('Erro ao carregar movimentações'); });
+
+  if (unsubObras) unsubObras();
+  const obrasQuery = query(collection(db, 'obras'), orderBy('nome', 'asc'));
+  unsubObras = onSnapshot(obrasQuery, snap => {
+    obras = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    populateObraSelects();
+    if (currentUser && currentUser.role === 'admin') renderObrasList();
+  }, err => { console.error('Erro ao ler obras:', err); showToast('Erro ao carregar obras'); });
 }
 
 function stopListeners(){
   if (unsubItens){ unsubItens(); unsubItens = null; }
   if (unsubMovs){ unsubMovs(); unsubMovs = null; }
+  if (unsubObras){ unsubObras(); unsubObras = null; }
   itens = [];
   movimentacoes = [];
+  obras = [];
 }
 
 /* =========================================================================
@@ -862,16 +1015,21 @@ window.onFirebaseAuthChange = async function(user){
     return;
   }
 
-  const { db, doc, getDoc, setDoc } = window.fb;
+  const { db, doc, getDoc, setDoc, updateDoc } = window.fb;
   const usuarioRef = doc(db, 'usuarios', user.uid);
   let usuarioSnap = await getDoc(usuarioRef);
+  const deveSerAdmin = ADMIN_EMAILS.includes((user.email || '').toLowerCase());
 
   if (!usuarioSnap.exists()){
-    // Primeiro login desse usuário: cria o perfil como Solicitante por padrão.
-    // Para promover a Admin, edite o campo "role" desse documento direto no
-    // Firestore Console (coleção "usuarios", documento = UID do usuário).
+    // Primeiro login desse usuário: se o e-mail estiver em ADMIN_EMAILS entra
+    // como Admin direto; senão entra como Solicitante por padrão (promovível
+    // depois editando o campo "role" no Firestore Console, coleção "usuarios").
     const nomePadrao = (user.email || 'Usuário').split('@')[0];
-    await setDoc(usuarioRef, { nome: nomePadrao, role: 'solicitante', email: user.email || '' });
+    await setDoc(usuarioRef, { nome: nomePadrao, role: deveSerAdmin ? 'admin' : 'solicitante', email: user.email || '' });
+    usuarioSnap = await getDoc(usuarioRef);
+  } else if (deveSerAdmin && usuarioSnap.data().role !== 'admin'){
+    // E-mail está em ADMIN_EMAILS mas o registro antigo não é admin — corrige.
+    await updateDoc(usuarioRef, { role: 'admin' });
     usuarioSnap = await getDoc(usuarioRef);
   }
 
@@ -893,8 +1051,19 @@ function applyPermissions(){
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('btn-novo-item').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('nav-relatorio').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('btn-config').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('btn-tipo-entrada').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('btn-tipo-ajuste').style.display = isAdmin ? 'flex' : 'none';
   if (!isAdmin) setTipoMov('saida');
+}
+
+function openConfig(){
+  renderObrasList();
+  document.getElementById('modal-config').classList.remove('hidden');
+}
+
+function closeConfig(){
+  document.getElementById('modal-config').classList.add('hidden');
 }
 
 /* =========================================================================
@@ -944,34 +1113,68 @@ function renderDashboard(){
 const ICON_IN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
 const ICON_OUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
 const ICON_TRANSFER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
+const ICON_ADJUST = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>';
+const MOV_COLOR = { in:'var(--success)', out:'var(--accent)', transfer:'var(--transfer)', adjust:'var(--adjust)' };
+const MOV_ICON = { in:ICON_IN, out:ICON_OUT, transfer:ICON_TRANSFER, adjust:ICON_ADJUST };
 
-function renderMoveRow(m){
+// Descreve uma movimentação de forma padronizada — usado no Dashboard,
+// no histórico da tela de Movimentação e no histórico por item.
+function describeMov(m){
   const item = itens.find(i => i.id === m.itemId);
   const nome = item ? item.nome : 'Item removido';
   const unidade = item ? item.unidade : '';
 
   if (m.tipo === 'transferencia'){
-    return `
-      <div class="move-item">
-        <div class="move-icon transfer">${ICON_TRANSFER}</div>
-        <div class="move-info">
-          <div class="m-title">${escapeHtml(nome)}</div>
-          <div class="m-sub">${escapeHtml(m.responsavel)} · ${escapeHtml(m.obraOrigem || '—')} → ${escapeHtml(m.obraDestino || '—')} · ${fmtDate(m.data)}</div>
-        </div>
-        <div class="move-qty transfer">${m.quantidade} ${unidade}</div>
-      </div>`;
+    return {
+      cls:'transfer', nome,
+      qtyText: `${m.quantidade} ${unidade}`,
+      subText: `${escapeHtml(m.responsavel)} · ${escapeHtml(m.obraOrigem || '—')} → ${escapeHtml(m.obraDestino || '—')} · ${fmtDate(m.data)}`
+    };
   }
-
+  if (m.tipo === 'ajuste'){
+    const anterior = Number(m.quantidadeAnterior) || 0;
+    const nova = Number(m.quantidadeNova) || 0;
+    const diff = nova - anterior;
+    return {
+      cls:'adjust', nome,
+      qtyText: `${diff > 0 ? '+' : ''}${diff} ${unidade}`,
+      subText: `${escapeHtml(m.responsavel)} · ${escapeHtml(m.motivo || 'Ajuste')} (${anterior} → ${nova}) · ${fmtDate(m.data)}`
+    };
+  }
   const isIn = m.tipo === 'entrada';
-  const destino = isIn ? (m.fornecedor || 'Fornecedor não informado') : (m.obra || 'Obra não informada');
+  const contexto = isIn ? (m.fornecedor || 'Fornecedor não informado') : (m.obra || 'Obra não informada');
+  return {
+    cls: isIn ? 'in' : 'out', nome,
+    qtyText: `${isIn ? '+' : '-'}${m.quantidade} ${unidade}`,
+    subText: `${escapeHtml(m.responsavel)} · ${escapeHtml(contexto)} · ${fmtDate(m.data)}`
+  };
+}
+
+function renderMoveRow(m){
+  const d = describeMov(m);
   return `
     <div class="move-item">
-      <div class="move-icon ${isIn ? 'in':'out'}">${isIn ? ICON_IN : ICON_OUT}</div>
+      <div class="move-icon ${d.cls}">${MOV_ICON[d.cls]}</div>
       <div class="move-info">
-        <div class="m-title">${escapeHtml(nome)}</div>
-        <div class="m-sub">${escapeHtml(m.responsavel)} · ${escapeHtml(destino)} · ${fmtDate(m.data)}</div>
+        <div class="m-title">${escapeHtml(d.nome)}</div>
+        <div class="m-sub">${d.subText}</div>
       </div>
-      <div class="move-qty ${isIn?'in':'out'}">${isIn?'+':'-'}${m.quantidade} ${unidade}</div>
+      <div class="move-qty ${d.cls}">${d.qtyText}</div>
+    </div>`;
+}
+
+// Linha no estilo "history-item" — reaproveitada no histórico geral (Movimentação)
+// e no histórico por item (modal de detalhe). showNome=false omite o nome do
+// item quando o contexto já deixa claro qual item é (ex: dentro do detalhe dele).
+function renderHistoryRow(m, showNome){
+  const d = describeMov(m);
+  return `
+    <div class="history-item">
+      <div class="history-top">
+        <span class="h-name">${showNome ? escapeHtml(d.nome) : (m.tipo.charAt(0).toUpperCase() + m.tipo.slice(1))}</span>
+        <span class="h-qty" style="color:${MOV_COLOR[d.cls]}">${d.qtyText}</span>
+      </div>
+      <div class="history-sub">${d.subText}</div>
     </div>`;
 }
 
@@ -1011,7 +1214,6 @@ function renderMateriais(){
     return;
   }
 
-  const isAdmin = currentUser.role === 'admin';
   const statusClass = {
     'Disponível':'status-disponivel', 'Em uso':'status-em-uso',
     'Manutenção':'status-manutencao', 'Devolvido':'status-devolvido'
@@ -1037,7 +1239,7 @@ function renderMateriais(){
         </button>`
       : '';
     return `
-      <div class="item-card" ${isAdmin ? `onclick="openItemModal('${item.id}')"` : ''}>
+      <div class="item-card" onclick="openItemDetail('${item.id}')">
         ${photoHtml}
         <div class="item-body">
           <div class="item-name">${escapeHtml(item.nome)}</div>
@@ -1075,7 +1277,7 @@ function openItemModal(itemId){
     document.getElementById('item-categoria').value = item.categoria;
     document.getElementById('item-unidade').value = item.unidade;
     document.getElementById('item-fornecedor').value = item.fornecedor;
-    document.getElementById('item-localizacao').value = item.localizacaoAtual || 'Almoxarifado Central';
+    ensureOptionExists(document.getElementById('item-localizacao'), item.localizacaoAtual || 'Almoxarifado Central');
     document.getElementById('item-status').value = item.status || 'Disponível';
     document.getElementById('item-propriedade').value = item.tipoPropriedade || 'Própria';
     document.getElementById('item-estoque-atual').value = item.estoqueAtual;
@@ -1155,6 +1357,58 @@ async function handleSaveItem(){
 }
 
 /* =========================================================================
+   DETALHE E HISTÓRICO DO ITEM — toque num item para ver seus dados e todas
+   as movimentações já registradas para ele (rastreabilidade). Admin também
+   vê o botão para editar o cadastro.
+   ========================================================================= */
+
+let currentDetailItemId = null;
+
+function openItemDetail(itemId){
+  const item = itens.find(i => i.id === itemId);
+  if (!item) return;
+  currentDetailItemId = itemId;
+
+  const isTool = item.categoria === 'Ferramenta' || item.categoria === 'Equipamento';
+
+  document.getElementById('detail-item-nome').textContent = item.nome;
+  document.getElementById('detail-estoque').textContent = `${item.estoqueAtual} ${item.unidade}`;
+  document.getElementById('detail-minimo').textContent = `${item.estoqueMinimo} ${item.unidade}`;
+  document.getElementById('detail-categoria').textContent = item.categoria;
+  document.getElementById('detail-extra-label').textContent = isTool ? 'Localização atual' : 'Fornecedor';
+  document.getElementById('detail-extra-value').textContent = isTool
+    ? (item.localizacaoAtual || 'Almoxarifado Central')
+    : (item.fornecedor || '—');
+
+  const isAdmin = currentUser.role === 'admin';
+  document.getElementById('btn-editar-item-detail').classList.toggle('hidden', !isAdmin);
+
+  renderItemHistory(itemId);
+  document.getElementById('modal-item-detail').classList.remove('hidden');
+}
+
+function closeItemDetail(){
+  document.getElementById('modal-item-detail').classList.add('hidden');
+  currentDetailItemId = null;
+}
+
+function editFromDetail(){
+  const itemId = currentDetailItemId;
+  closeItemDetail();
+  openItemModal(itemId);
+}
+
+function renderItemHistory(itemId){
+  const wrap = document.getElementById('item-detail-historico');
+  const lista = movimentacoes.filter(m => m.itemId === itemId);
+  if (lista.length === 0){
+    wrap.innerHTML = '<div class="empty-state">Nenhuma movimentação registrada para este item.</div>';
+    return;
+  }
+  wrap.innerHTML = lista.map(m => renderHistoryRow(m, false)).join('');
+}
+
+/* =========================================================================
    TRANSFERÊNCIA RÁPIDA — atalho direto no card da ferramenta/equipamento,
    sem passar pela tela de Movimentação. Usa as mesmas funções isoladas
    saveMovimentacao()/updateStatus() acima.
@@ -1168,7 +1422,7 @@ function openQuickTransfer(itemId){
   if (!item) return;
   document.getElementById('qt-item-info').textContent =
     `${item.nome} · atualmente em ${item.localizacaoAtual || 'Almoxarifado Central'}`;
-  document.getElementById('qt-destino').value = item.localizacaoAtual || 'Almoxarifado Central';
+  ensureOptionExists(document.getElementById('qt-destino'), item.localizacaoAtual || 'Almoxarifado Central');
   document.getElementById('qt-status').value = item.status === 'Manutenção' || item.status === 'Devolvido' ? item.status : 'Em uso';
   document.getElementById('qt-responsavel').value = '';
   document.getElementById('modal-quick-transfer').classList.remove('hidden');
@@ -1238,50 +1492,75 @@ function handleMovItemChange(){
 }
 
 function setTipoMov(tipo){
-  if (tipo === 'entrada' && currentUser && currentUser.role !== 'admin') return;
+  if ((tipo === 'entrada' || tipo === 'ajuste') && currentUser && currentUser.role !== 'admin') return;
   currentTipoMov = tipo;
   document.getElementById('btn-tipo-entrada').classList.toggle('active', tipo === 'entrada');
   document.getElementById('btn-tipo-saida').classList.toggle('active', tipo === 'saida');
   document.getElementById('btn-tipo-transferencia').classList.toggle('active', tipo === 'transferencia');
+  document.getElementById('btn-tipo-ajuste').classList.toggle('active', tipo === 'ajuste');
+  document.getElementById('wrap-qtd').classList.toggle('hidden', tipo === 'ajuste');
+  document.getElementById('wrap-contado').classList.toggle('hidden', tipo !== 'ajuste');
+  document.getElementById('wrap-motivo').classList.toggle('hidden', tipo !== 'ajuste');
   document.getElementById('wrap-fornecedor').classList.toggle('hidden', tipo !== 'entrada');
   document.getElementById('wrap-obra').classList.toggle('hidden', tipo !== 'saida');
   document.getElementById('wrap-obra-origem').classList.toggle('hidden', tipo !== 'transferencia');
   document.getElementById('wrap-obra-destino').classList.toggle('hidden', tipo !== 'transferencia');
-  const labels = { entrada:'Entregue por', saida:'Retirado por', transferencia:'Transferido por' };
+  const labels = { entrada:'Entregue por', saida:'Retirado por', transferencia:'Transferido por', ajuste:'Ajustado por' };
   document.getElementById('lbl-responsavel').textContent = labels[tipo];
-  const btnTextos = { entrada:'Registrar entrada', saida:'Registrar saída', transferencia:'Registrar transferência' };
+  const btnTextos = { entrada:'Registrar entrada', saida:'Registrar saída', transferencia:'Registrar transferência', ajuste:'Registrar ajuste' };
   const btn = document.getElementById('btn-salvar-mov');
   btn.textContent = btnTextos[tipo];
-  btn.classList.remove('in','out','transfer');
-  btn.classList.add(tipo === 'entrada' ? 'in' : (tipo === 'saida' ? 'out' : 'transfer'));
+  btn.classList.remove('in','out','transfer','adjust');
+  const classeBotao = { entrada:'in', saida:'out', transferencia:'transfer', ajuste:'adjust' };
+  btn.classList.add(classeBotao[tipo]);
   populateMovItemSelect();
 }
 
 async function handleSaveMovimentacao(){
   const itemId = document.getElementById('mov-item').value;
-  const quantidade = Number(document.getElementById('mov-qtd').value);
   const data = document.getElementById('mov-data').value || hojeStr;
   const responsavel = document.getElementById('mov-responsavel').value.trim();
 
   if (!itemId){ showToast('Selecione um item'); return; }
-  if (!quantidade || quantidade <= 0){ showToast('Informe uma quantidade válida'); return; }
   if (!responsavel){ showToast('Informe o responsável'); return; }
 
   const item = itens.find(i => i.id === itemId);
   let mov;
 
-  if (currentTipoMov === 'transferencia'){
+  if (currentTipoMov === 'ajuste'){
+    const contadoStr = document.getElementById('mov-contado').value;
+    const motivo = document.getElementById('mov-motivo').value;
+    if (contadoStr === ''){ showToast('Informe o estoque contado'); return; }
+    const contado = Number(contadoStr);
+    if (contado < 0){ showToast('O estoque contado não pode ser negativo'); return; }
+    if (contado === item.estoqueAtual){ showToast('O valor contado é igual ao estoque atual — nada para ajustar'); return; }
+    mov = {
+      tipo:'ajuste', itemId, data, motivo, responsavel,
+      quantidadeAnterior: item.estoqueAtual, quantidadeNova: contado
+    };
+  } else if (currentTipoMov === 'transferencia'){
+    const quantidade = Number(document.getElementById('mov-qtd').value);
+    if (!quantidade || quantidade <= 0){ showToast('Informe uma quantidade válida'); return; }
     const obraOrigem = document.getElementById('mov-obra-origem').value.trim() || (item.localizacaoAtual || 'Almoxarifado Central');
     const obraDestino = document.getElementById('mov-obra-destino').value.trim();
     if (!obraDestino){ showToast('Informe a obra de destino'); return; }
     mov = { tipo:'transferencia', itemId, quantidade, data, obraOrigem, obraDestino, responsavel };
   } else {
+    const quantidade = Number(document.getElementById('mov-qtd').value);
+    if (!quantidade || quantidade <= 0){ showToast('Informe uma quantidade válida'); return; }
     const obra = document.getElementById('mov-obra').value.trim();
     const fornecedor = document.getElementById('mov-fornecedor').value.trim();
     if (currentTipoMov === 'saida' && !obra){ showToast('Informe a obra / frente de serviço'); return; }
     if (currentTipoMov === 'saida' && quantidade > item.estoqueAtual){
       showToast('Quantidade maior que o estoque disponível');
       return;
+    }
+    if (currentTipoMov === 'saida'){
+      const resultante = item.estoqueAtual - quantidade;
+      if (resultante <= item.estoqueMinimo){
+        const ok = confirm(`Essa saída vai deixar "${item.nome}" com ${resultante} ${item.unidade}, no mínimo ou abaixo dele (mínimo: ${item.estoqueMinimo}). Confirma mesmo assim?`);
+        if (!ok) return;
+      }
     }
     mov = { tipo: currentTipoMov, itemId, quantidade, data, obra, fornecedor, responsavel };
   }
@@ -1291,12 +1570,13 @@ async function handleSaveMovimentacao(){
   try {
     await saveMovimentacao(mov);
     document.getElementById('mov-qtd').value = '';
+    document.getElementById('mov-contado').value = '';
     document.getElementById('mov-responsavel').value = '';
     document.getElementById('mov-obra').value = '';
     document.getElementById('mov-fornecedor').value = '';
     document.getElementById('mov-obra-destino').value = '';
     document.getElementById('mov-data').value = hojeStr;
-    const msgs = { entrada:'Entrada registrada', saida:'Saída registrada', transferencia:'Transferência registrada' };
+    const msgs = { entrada:'Entrada registrada', saida:'Saída registrada', transferencia:'Transferência registrada', ajuste:'Ajuste registrado' };
     showToast(msgs[currentTipoMov]);
   } catch (e) {
     console.error(e);
@@ -1312,33 +1592,7 @@ function renderMovimentacoes(){
     wrap.innerHTML = '<div class="empty-state">Nenhuma movimentação registrada ainda.</div>';
     return;
   }
-  wrap.innerHTML = movimentacoes.slice(0,20).map(m => {
-    const item = itens.find(i => i.id === m.itemId);
-    const nome = item ? item.nome : 'Item removido';
-    const unidade = item ? item.unidade : '';
-
-    if (m.tipo === 'transferencia'){
-      return `
-        <div class="history-item">
-          <div class="history-top">
-            <span class="h-name">${escapeHtml(nome)}</span>
-            <span class="h-qty" style="color:var(--transfer)">${m.quantidade} ${unidade}</span>
-          </div>
-          <div class="history-sub">${escapeHtml(m.obraOrigem || '—')} → ${escapeHtml(m.obraDestino || '—')} · ${escapeHtml(m.responsavel)} · ${fmtDate(m.data)}</div>
-        </div>`;
-    }
-
-    const isIn = m.tipo === 'entrada';
-    const destino = isIn ? `Fornecedor: ${m.fornecedor || '—'}` : `Obra: ${m.obra || '—'}`;
-    return `
-      <div class="history-item">
-        <div class="history-top">
-          <span class="h-name">${escapeHtml(nome)}</span>
-          <span class="h-qty" style="color:${isIn ? 'var(--success)':'var(--accent)'}">${isIn?'+':'-'}${m.quantidade} ${unidade}</span>
-        </div>
-        <div class="history-sub">${escapeHtml(destino)} · ${escapeHtml(m.responsavel)} · ${fmtDate(m.data)}</div>
-      </div>`;
-  }).join('');
+  wrap.innerHTML = movimentacoes.slice(0,20).map(m => renderHistoryRow(m, true)).join('');
 }
 
 /* =========================================================================
@@ -1350,6 +1604,105 @@ function populateFornecedorFilter(){
   const fornecedores = [...new Set(itens.map(i => i.fornecedor).filter(Boolean))].sort();
   sel.innerHTML = '<option value="">Todos os fornecedores</option>' +
     fornecedores.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+  document.getElementById('lista-fornecedores').innerHTML =
+    fornecedores.map(f => `<option value="${escapeHtml(f)}">`).join('');
+}
+
+/* =========================================================================
+   AUTOCOMPLETE — sugestões de responsável a partir do histórico já digitado
+   ========================================================================= */
+
+function populateAutocompleteLists(){
+  const responsaveis = [...new Set(movimentacoes.map(m => m.responsavel).filter(Boolean))].sort();
+  document.getElementById('lista-responsaveis').innerHTML =
+    responsaveis.map(r => `<option value="${escapeHtml(r)}">`).join('');
+}
+
+/* =========================================================================
+   OBRAS CADASTRADAS — lista fixa usada nos formulários de movimentação,
+   em vez de texto livre (evita erro de digitação e divide relatórios por obra)
+   ========================================================================= */
+
+function buildObraOptions(includeAlmoxarifado){
+  const nomes = includeAlmoxarifado ? ['Almoxarifado Central', ...obras.map(o => o.nome)] : obras.map(o => o.nome);
+  if (nomes.length === 0){
+    return '<option value="">Cadastre uma obra em Relatório</option>';
+  }
+  return nomes.map(nome => `<option value="${escapeHtml(nome)}">${escapeHtml(nome)}</option>`).join('');
+}
+
+function fillObraSelect(selectEl, includeAlmoxarifado, placeholder){
+  const prev = selectEl.value;
+  const placeholderHtml = placeholder ? `<option value="">${escapeHtml(placeholder)}</option>` : '';
+  selectEl.innerHTML = placeholderHtml + buildObraOptions(includeAlmoxarifado);
+  const stillExists = [...selectEl.options].some(o => o.value === prev && o.value !== '');
+  if (stillExists) selectEl.value = prev;
+}
+
+// Garante que um valor apareça como opção selecionável mesmo que não esteja
+// na lista de obras cadastradas (ex: localização antiga digitada livremente
+// antes dessa lista existir). Evita perder/ocultar o dado real do item.
+function ensureOptionExists(selectEl, value){
+  if (!value) return;
+  const exists = [...selectEl.options].some(o => o.value === value);
+  if (!exists){
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = `${value} (não cadastrada)`;
+    selectEl.insertBefore(opt, selectEl.firstChild);
+  }
+  selectEl.value = value;
+}
+
+function populateObraSelects(){
+  fillObraSelect(document.getElementById('mov-obra'), false, 'Selecione a obra');
+  fillObraSelect(document.getElementById('mov-obra-destino'), true, 'Selecione o destino');
+  fillObraSelect(document.getElementById('qt-destino'), true, null);
+  fillObraSelect(document.getElementById('item-localizacao'), true, null);
+}
+
+async function handleAddObra(){
+  const input = document.getElementById('nova-obra-nome');
+  const nome = input.value.trim();
+  if (!nome){ showToast('Informe o nome da obra'); return; }
+  const jaExiste = obras.some(o => o.nome.toLowerCase() === nome.toLowerCase());
+  if (jaExiste){ showToast('Essa obra já está cadastrada'); return; }
+
+  try {
+    await saveObra(nome);
+    input.value = '';
+    showToast('Obra cadastrada');
+  } catch (e) {
+    console.error(e);
+    showToast('Erro ao cadastrar obra');
+  }
+}
+
+async function handleDeleteObra(obraId, nome){
+  if (!confirm(`Remover a obra "${nome}" da lista? Isso não apaga movimentações já registradas com esse nome.`)) return;
+  try {
+    await deleteObra(obraId);
+    showToast('Obra removida');
+  } catch (e) {
+    console.error(e);
+    showToast('Erro ao remover obra');
+  }
+}
+
+function renderObrasList(){
+  const wrap = document.getElementById('lista-obras');
+  if (!wrap) return;
+  if (obras.length === 0){
+    wrap.innerHTML = '<div class="empty-state">Nenhuma obra cadastrada ainda.</div>';
+    return;
+  }
+  wrap.innerHTML = obras.map(o => `
+    <div class="obra-row">
+      <span>${escapeHtml(o.nome)}</span>
+      <button onclick="handleDeleteObra('${o.id}', '${escapeHtml(o.nome).replace(/'/g,"\\'")}')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </div>`).join('');
 }
 
 function renderRelatorio(){
@@ -1410,6 +1763,15 @@ function renderAll(){
 document.getElementById('modal-item').addEventListener('click', function(e){
   if (e.target === this) closeItemModal();
 });
+document.getElementById('modal-quick-transfer').addEventListener('click', function(e){
+  if (e.target === this) closeQuickTransfer();
+});
+document.getElementById('modal-item-detail').addEventListener('click', function(e){
+  if (e.target === this) closeItemDetail();
+});
+document.getElementById('modal-config').addEventListener('click', function(e){
+  if (e.target === this) closeConfig();
+});
 
 // Preenche as três instâncias da logo a partir da constante base64
 document.querySelectorAll('#logo-login, #logo-topbar, #logo-print').forEach(img => {
@@ -1428,7 +1790,7 @@ document.querySelectorAll('#logo-login, #logo-topbar, #logo-print').forEach(img 
     getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
   import {
-    getFirestore, collection, doc, setDoc, updateDoc, getDoc,
+    getFirestore, collection, doc, setDoc, updateDoc, getDoc, deleteDoc,
     onSnapshot, query, orderBy, runTransaction
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
@@ -1446,7 +1808,7 @@ document.querySelectorAll('#logo-login, #logo-topbar, #logo-print').forEach(img 
   const db = getFirestore(app);
 
   window.fb = {
-    auth, db, collection, doc, setDoc, updateDoc, getDoc,
+    auth, db, collection, doc, setDoc, updateDoc, getDoc, deleteDoc,
     onSnapshot, query, orderBy, runTransaction,
     signInWithEmailAndPassword, signOut
   };
