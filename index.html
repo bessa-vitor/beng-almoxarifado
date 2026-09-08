@@ -460,7 +460,7 @@
       <button class="btn-primary" id="btn-login" onclick="doLogin()">Entrar</button>
     </div>
     <p class="login-hint">Acesso via Firebase Authentication · fale com o admin para criar seu usuário</p>
-    <p class="login-hint" style="margin-top:4px;opacity:0.5;font-size:10.5px;">versão 2026-09-21</p>
+    <p class="login-hint" style="margin-top:4px;opacity:0.5;font-size:10.5px;">versão 2026-09-22</p>
   </div>
 
 
@@ -515,7 +515,7 @@
         </button>
       </div>
       <div style="text-align:center;padding-top:8px;">
-        <span style="color:rgba(255,255,255,0.35);font-size:9.5px;">versão 2026-09-21</span>
+        <span style="color:rgba(255,255,255,0.35);font-size:9.5px;">versão 2026-09-22</span>
       </div>
     </nav>
 
@@ -566,8 +566,28 @@
           </div>
         </div>
 
+        <div class="hidden" id="wrap-valor-estoque">
+          <div class="section-head" style="margin-top:0;"><h3>Valor de Estoque</h3></div>
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="icon bg-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2.41 12.4A2 2 0 0 1 2 11V3a1 1 0 0 1 1-1h8a2 2 0 0 1 1.41.59l8.18 8.18a2 2 0 0 1 0 2.83Z"/><circle cx="6.5" cy="6.5" r="1.5"/></svg>
+              </div>
+              <div class="num" id="kpi-valor-estoque">R$ 0</div>
+              <div class="lbl">Valor total em estoque</div>
+            </div>
+            <div class="summary-card wide">
+              <div class="icon bg-warning">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="num" id="kpi-valor-estoque-baixo">R$ 0</div>
+              <div class="lbl">Valor parado em itens com estoque baixo</div>
+            </div>
+          </div>
+        </div>
+
         <div class="hidden" id="wrap-patrimonio">
-          <div class="section-head" style="margin-top:0;"><h3>Patrimônio</h3></div>
+          <div class="section-head" style="margin-top:0;"><h3>Patrimônio (Ferramentas/Equipamentos)</h3></div>
           <div class="summary-grid">
             <div class="summary-card">
               <div class="icon bg-primary">
@@ -927,6 +947,10 @@
         <label>Estoque mínimo</label>
         <input type="number" id="item-estoque-minimo" min="0" step="0.01" placeholder="0">
       </div>
+    </div>
+    <div class="field">
+      <label>Valor unitário (R$) — opcional</label>
+      <input type="number" id="item-valor-unitario" min="0" step="0.01" placeholder="Custo por unidade, pra calcular valor do estoque">
     </div>
     <button class="btn-primary" onclick="handleSaveItem()">Salvar item</button>
 
@@ -1392,6 +1416,16 @@ function renderDashboard(){
   const saidasHoje = movimentacoes.filter(m => m.tipo === 'saida' && m.data === hojeStr).length;
   document.getElementById('kpi-saidas-hoje').textContent = saidasHoje;
 
+  const itensComValor = itensAtivos.filter(i => i.valorUnitario > 0);
+  document.getElementById('wrap-valor-estoque').classList.toggle('hidden', itensComValor.length === 0);
+  if (itensComValor.length > 0){
+    const valorTotal = itensComValor.reduce((s, i) => s + i.estoqueAtual * i.valorUnitario, 0);
+    const valorBaixo = itensComValor.filter(i => i.estoqueAtual <= i.estoqueMinimo)
+      .reduce((s, i) => s + i.estoqueAtual * i.valorUnitario, 0);
+    document.getElementById('kpi-valor-estoque').textContent = formatarMoeda(valorTotal);
+    document.getElementById('kpi-valor-estoque-baixo').textContent = formatarMoeda(valorBaixo);
+  }
+
   const depreciacoes = itensAtivos.map(calcularDepreciacao).filter(Boolean);
   document.getElementById('wrap-patrimonio').classList.toggle('hidden', depreciacoes.length === 0);
   if (depreciacoes.length > 0){
@@ -1427,6 +1461,7 @@ function renderObraDashboard(){
 
   const ferramentasLa = itens.filter(i =>
     (i.categoria === 'Ferramenta' || i.categoria === 'Equipamento') &&
+    i.ativo !== false &&
     (i.localizacaoAtual || 'Almoxarifado Central') === obraSelecionada
   );
 
@@ -1440,7 +1475,22 @@ function renderObraDashboard(){
     .map(([itemId, total]) => ({ item: itens.find(i => i.id === itemId), total }))
     .filter(x => x.item);
 
-  let html = '';
+  // Resumo numérico: quantidade de equipamentos, valor patrimonial deles,
+  // e valor total de materiais já entregues pra essa obra (quando os itens
+  // tiverem valor de aquisição / valor unitário preenchidos).
+  const valorFerramentasLa = ferramentasLa.reduce((s, i) => {
+    const dep = calcularDepreciacao(i);
+    return s + (dep ? dep.valorContabilAtual : 0);
+  }, 0);
+  const valorMateriaisEntregues = materiaisEntregues.reduce((s, x) =>
+    s + (x.item.valorUnitario > 0 ? x.total * x.item.valorUnitario : 0), 0);
+
+  let html = '<div class="detail-info">';
+  html += `<div class="di-card"><div class="di-label">Equipamentos na obra</div><div class="di-value">${ferramentasLa.length}</div></div>`;
+  html += `<div class="di-card"><div class="di-label">Valor patrimonial lá</div><div class="di-value">${valorFerramentasLa > 0 ? formatarMoeda(valorFerramentasLa) : '—'}</div></div>`;
+  html += `<div class="di-card"><div class="di-label">Itens de material distintos</div><div class="di-value">${materiaisEntregues.length}</div></div>`;
+  html += `<div class="di-card"><div class="di-label">Valor entregue (histórico)</div><div class="di-value">${valorMateriaisEntregues > 0 ? formatarMoeda(valorMateriaisEntregues) : '—'}</div></div>`;
+  html += '</div>';
 
   html += '<div class="obra-dash-group"><h4>Ferramentas/equipamentos nessa obra</h4>';
   html += ferramentasLa.length === 0
@@ -1651,6 +1701,7 @@ function openItemModal(itemId){
     document.getElementById('item-valor-residual').value = item.valorResidual || '';
     document.getElementById('item-estoque-atual').value = item.estoqueAtual;
     document.getElementById('item-estoque-minimo').value = item.estoqueMinimo;
+    document.getElementById('item-valor-unitario').value = item.valorUnitario || '';
     if (item.foto){
       preview.innerHTML = `<img src="${item.foto}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`;
       pendingPhotoData = item.foto;
@@ -1671,6 +1722,7 @@ function openItemModal(itemId){
     document.getElementById('item-valor-residual').value = '';
     document.getElementById('item-estoque-atual').value = '';
     document.getElementById('item-estoque-minimo').value = '';
+    document.getElementById('item-valor-unitario').value = '';
     document.getElementById('item-modal-danger-zone').classList.add('hidden');
   }
   toggleLocalizacaoField();
@@ -1723,6 +1775,7 @@ async function handleSaveItem(){
     valorResidual: isTool ? (Number(document.getElementById('item-valor-residual').value) || 0) : null,
     estoqueAtual: Number(document.getElementById('item-estoque-atual').value) || 0,
     estoqueMinimo: Number(document.getElementById('item-estoque-minimo').value) || 0,
+    valorUnitario: Number(document.getElementById('item-valor-unitario').value) || null,
     ativo: itemExistente ? (itemExistente.ativo !== false) : true,
     foto: pendingPhotoData,
   };
@@ -1805,8 +1858,8 @@ function pegarCampo(linha, ...nomesPossiveis){
 
 function baixarModeloPlanilha(){
   const dados = [
-    { 'Nome': 'Cimento CP-II 50kg', 'Categoria': 'Insumo', 'Unidade': 'Saco', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 100, 'Estoque Mínimo': 30, 'Status': '', 'Propriedade': '' },
-    { 'Nome': 'Furadeira de Impacto', 'Categoria': 'Ferramenta', 'Unidade': 'Un', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 3, 'Estoque Mínimo': 1, 'Status': 'Disponível', 'Propriedade': 'Própria' },
+    { 'Nome': 'Cimento CP-II 50kg', 'Categoria': 'Insumo', 'Unidade': 'Saco', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 100, 'Estoque Mínimo': 30, 'Valor Unitário': 32.5, 'Status': '', 'Propriedade': '' },
+    { 'Nome': 'Furadeira de Impacto', 'Categoria': 'Ferramenta', 'Unidade': 'Un', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 3, 'Estoque Mínimo': 1, 'Valor Unitário': 350, 'Status': 'Disponível', 'Propriedade': 'Própria' },
   ];
   const ws = XLSX.utils.json_to_sheet(dados);
   const wb = XLSX.utils.book_new();
@@ -1846,6 +1899,7 @@ function handleImportFile(evt){
         const unidade = String(pegarCampo(linha, 'Unidade', 'Un', 'Unidade de medida')).trim() || 'Un';
         const estoqueAtual = Number(pegarCampo(linha, 'Estoque Atual', 'Estoque', 'Quantidade', 'Qtd')) || 0;
         const estoqueMinimo = Number(pegarCampo(linha, 'Estoque Mínimo', 'Estoque Minimo', 'Minimo', 'Mínimo', 'Ponto de ressuprimento')) || 0;
+        const valorUnitario = Number(pegarCampo(linha, 'Valor Unitário', 'Valor Unitario', 'Valor', 'Custo')) || null;
 
         const localizacaoAtual = String(pegarCampo(linha, 'Localização', 'Localizacao', 'Local')).trim() || 'Almoxarifado Central';
         const statusBruto = String(pegarCampo(linha, 'Status')).trim();
@@ -1855,7 +1909,7 @@ function handleImportFile(evt){
         const tipoPropriedade = isTool ? (propriedadeBruta.toLowerCase() === 'alugada' ? 'Alugada' : 'Própria') : null;
 
         itensParaImportar.push({
-          nome, categoria, unidade, estoqueAtual, estoqueMinimo,
+          nome, categoria, unidade, estoqueAtual, estoqueMinimo, valorUnitario,
           localizacaoAtual, status, tipoPropriedade, ativo: true, foto: null
         });
       });
