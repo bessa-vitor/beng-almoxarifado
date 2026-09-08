@@ -351,6 +351,74 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
 
+  /* =========================================================================
+     DESKTOP (>= 900px) — barra lateral fixa + layouts em colunas.
+     Abaixo de 900px nada aqui se aplica: o app continua exatamente mobile.
+     ========================================================================= */
+  .sidebar{display:none;}
+
+  @media (min-width:900px){
+    #app{max-width:1440px;}
+    #shell{display:flex;align-items:stretch;min-height:100vh;}
+
+    .sidebar{
+      display:flex;flex-direction:column;width:248px;flex-shrink:0;
+      background:linear-gradient(180deg,var(--primary-dark) 0%,var(--primary) 100%);
+      padding:22px 16px;position:sticky;top:0;height:100vh;overflow-y:auto;
+    }
+    .sidebar-brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:16px;}
+    .sidebar-logo{width:38px;height:38px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;padding:5px;flex-shrink:0;}
+    .sidebar-logo img{width:100%;height:auto;display:block;}
+    .sidebar-brand h1{color:#fff;font-size:15px;font-weight:800;margin:0;letter-spacing:-0.01em;}
+    .sidebar-brand span{color:rgba(255,255,255,0.65);font-size:11px;}
+    .sidebar-section{margin-bottom:20px;}
+    .sidebar-label{color:rgba(255,255,255,0.5);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;padding:0 10px;margin-bottom:8px;}
+    .sidebar .nav-btn{
+      flex-direction:row;justify-content:flex-start;gap:12px;width:100%;padding:10px 12px;border-radius:10px;
+      color:rgba(255,255,255,0.75);margin-bottom:2px;
+    }
+    .sidebar .nav-btn span{font-size:13.5px;font-weight:600;}
+    .sidebar .nav-btn.active{background:rgba(255,255,255,0.16);color:#fff;}
+    .sidebar .nav-btn:hover{background:rgba(255,255,255,0.08);color:#fff;}
+    .sidebar-user{
+      margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.15);
+    }
+    .sidebar-user .avatar{background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.3);}
+    .sidebar-user-info{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .sidebar-user-info span{color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.6);font-size:10.5px;}
+    .sidebar-user .logout-btn{color:rgba(255,255,255,0.7);}
+
+    .content-area{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .bottomnav{display:none;}
+    main{padding:24px 32px 32px;max-width:1100px;}
+
+    .topbar{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.06);padding:18px 32px;}
+    .topbar .logo-mini,.topbar .user-chip{display:none;}
+    .topbar .title-wrap h2{color:var(--text);}
+    .topbar .title-wrap span{color:var(--text-muted);}
+
+    .summary-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+    .summary-card.wide{grid-column:auto;}
+
+    .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;}
+
+    .mov-grid{display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start;}
+    .mov-history-col .section-head{margin-top:0;}
+
+    #lista-materiais{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+    #lista-materiais .item-card{margin-bottom:0;}
+
+    .toolbar{max-width:640px;}
+    .cat-filters,.status-filters{max-width:640px;}
+
+    .modal-overlay{align-items:center;}
+    .modal-sheet{width:520px;max-width:90vw;border-radius:20px;max-height:85vh;}
+    .modal-handle{display:none;}
+
+    .toast{bottom:32px;}
+  }
+
   .print-header{display:none;}
   @media print{
     .topbar,.bottomnav,.toolbar,.cat-filters,.no-print,#screen-relatorio .filter-row,#screen-relatorio .btn-outline,#screen-relatorio .btn-primary{display:none !important;}
@@ -397,6 +465,57 @@
 
   <!-- ==================== SHELL ==================== -->
   <div id="shell" class="hidden">
+
+    <!-- SIDEBAR (visível só em telas largas — desktop) -->
+    <nav class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo"><img id="logo-sidebar" alt="BENG"></div>
+        <div>
+          <h1>Almoxarifado</h1>
+          <span>BENG Construtora</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <button class="nav-btn active" data-screen="dashboard" onclick="goTo('dashboard')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          <span>Início</span>
+        </button>
+        <button class="nav-btn" data-screen="materiais" onclick="goTo('materiais')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+          <span>Materiais</span>
+        </button>
+        <button class="nav-btn" data-screen="movimentacao" onclick="goTo('movimentacao')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 3 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 21-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>Movimentar</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Admin</div>
+        <button class="nav-btn" data-screen="relatorio" id="nav-relatorio-desktop" onclick="goTo('relatorio')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Relatório</span>
+        </button>
+        <button class="nav-btn" id="btn-config-desktop" onclick="openConfig()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Obras / Locais</span>
+        </button>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="avatar" id="user-avatar-sidebar">JS</div>
+        <div class="sidebar-user-info">
+          <span id="sidebar-user-nome">Usuário</span>
+          <small id="sidebar-user-role">Solicitante</small>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Sair">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <div class="content-area">
     <header class="topbar">
       <div class="title-block">
         <div class="logo-mini"><img id="logo-topbar" alt="BENG"></div>
@@ -443,17 +562,49 @@
           </div>
         </div>
 
-        <div class="section-head">
-          <h3>Últimas movimentações</h3>
-          <a onclick="goTo('movimentacao')">ver tudo</a>
+        <div class="hidden" id="wrap-patrimonio">
+          <div class="section-head" style="margin-top:0;"><h3>Patrimônio</h3></div>
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="icon bg-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div class="num" id="kpi-valor-aquisicao">R$ 0</div>
+              <div class="lbl">Valor de aquisição</div>
+            </div>
+            <div class="summary-card">
+              <div class="icon bg-warning">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+              </div>
+              <div class="num" id="kpi-depreciacao">R$ 0</div>
+              <div class="lbl">Depreciação acumulada</div>
+            </div>
+            <div class="summary-card wide">
+              <div class="icon bg-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <div class="num" id="kpi-valor-contabil">R$ 0</div>
+              <div class="lbl">Valor contábil atual</div>
+            </div>
+          </div>
         </div>
-        <div id="dash-movimentacoes"></div>
 
-        <div class="section-head"><h3>Estoque por obra</h3></div>
-        <div class="field">
-          <select id="dash-obra-select" onchange="renderObraDashboard()"></select>
+        <div class="dash-grid">
+          <div class="dash-col">
+            <div class="section-head">
+              <h3>Últimas movimentações</h3>
+              <a onclick="goTo('movimentacao')">ver tudo</a>
+            </div>
+            <div id="dash-movimentacoes"></div>
+          </div>
+          <div class="dash-col">
+            <div class="section-head"><h3>Estoque por obra</h3></div>
+            <div class="field">
+              <select id="dash-obra-select" onchange="renderObraDashboard()"></select>
+            </div>
+            <div id="dash-obra-resultado"></div>
+          </div>
         </div>
-        <div id="dash-obra-resultado"></div>
       </section>
 
       <!-- MATERIAIS -->
@@ -488,11 +639,20 @@
           <button class="status-chip" data-status="Manutenção" onclick="filterStatus('Manutenção')">Manutenção</button>
           <button class="status-chip" data-status="Devolvido" onclick="filterStatus('Devolvido')">Devolvidos</button>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span id="materiais-contador" style="font-size:12px;color:var(--text-muted);">0 itens</span>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" id="chk-mostrar-inativos" onchange="renderMateriais()">
+            Mostrar desativados
+          </label>
+        </div>
         <div id="lista-materiais"></div>
       </section>
 
       <!-- MOVIMENTAÇÃO -->
       <section id="screen-movimentacao" class="screen">
+        <div class="mov-grid">
+        <div class="mov-form-col">
         <div class="type-toggle">
           <button class="type-btn active in" id="btn-tipo-entrada" onclick="setTipoMov('entrada')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -541,10 +701,6 @@
               <option value="Outro">Outro</option>
             </select>
           </div>
-          <div class="field" id="wrap-fornecedor">
-            <label>Fornecedor</label>
-            <input type="text" id="mov-fornecedor" placeholder="Nome do fornecedor" list="lista-fornecedores">
-          </div>
           <div class="field" id="wrap-obra">
             <label>Obra / Frente de serviço</label>
             <select id="mov-obra"></select>
@@ -563,13 +719,16 @@
           </div>
           <button class="btn-block in" id="btn-salvar-mov" onclick="handleSaveMovimentacao()">Registrar entrada</button>
         </div>
+        </div>
 
+        <div class="mov-history-col">
         <div class="section-head"><h3>Histórico recente</h3></div>
         <div id="lista-movimentacoes"></div>
+        </div>
+        </div>
       </section>
 
       <datalist id="lista-responsaveis"></datalist>
-      <datalist id="lista-fornecedores"></datalist>
 
 
 
@@ -578,7 +737,7 @@
         <div class="print-header">
           <img id="logo-print" alt="BENG Construtora">
           <div>
-            <div class="p-title">Relatório de Recebimento de Materiais</div>
+            <div class="p-title" id="rel-print-titulo">Relatório de Movimentações</div>
             <div class="p-sub">BENG Construtora · Almoxarifado</div>
           </div>
         </div>
@@ -593,9 +752,21 @@
             <input type="date" id="rel-data-fim">
           </div>
         </div>
-        <div class="field">
-          <label>Fornecedor</label>
-          <select id="rel-fornecedor"><option value="">Todos os fornecedores</option></select>
+        <div class="field-row">
+          <div class="field">
+            <label>Tipo</label>
+            <select id="rel-tipo">
+              <option value="">Todos os tipos</option>
+              <option value="entrada">Entrada</option>
+              <option value="saida">Saída</option>
+              <option value="transferencia">Transferência</option>
+              <option value="ajuste">Ajuste</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Obra</label>
+            <select id="rel-obra"><option value="">Todas as obras</option></select>
+          </div>
         </div>
         <button class="btn-outline" style="margin-bottom:16px;" onclick="renderRelatorio()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -603,7 +774,7 @@
         </button>
 
         <div class="report-total">
-          <span>Total de itens recebidos</span>
+          <span>Total de movimentações</span>
           <b id="rel-total">0</b>
         </div>
 
@@ -632,6 +803,7 @@
         <span>Relatório</span>
       </button>
     </nav>
+    </div>
   </div>
 </div>
 
@@ -696,14 +868,10 @@
       </div>
     </div>
     <div class="field">
-      <label>Fornecedor</label>
-      <input type="text" id="item-fornecedor" placeholder="Nome do fornecedor principal" list="lista-fornecedores">
+      <label>Localização atual</label>
+      <select id="item-localizacao"></select>
     </div>
     <div class="hidden" id="item-tool-fields">
-      <div class="field">
-        <label>Localização atual</label>
-        <select id="item-localizacao"></select>
-      </div>
       <div class="field-row">
         <div class="field">
           <label>Status</label>
@@ -722,6 +890,29 @@
           </select>
         </div>
       </div>
+
+      <div class="section-head" style="margin:16px 0 10px;"><h3 style="font-size:13px;">Controle patrimonial (opcional)</h3></div>
+      <p style="margin:-6px 0 12px;font-size:11.5px;color:var(--text-faint);">Preencha se quiser acompanhar depreciação deste equipamento.</p>
+      <div class="field-row">
+        <div class="field">
+          <label>Valor de aquisição (R$)</label>
+          <input type="number" id="item-valor-aquisicao" min="0" step="0.01" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label>Data de aquisição</label>
+          <input type="date" id="item-data-aquisicao">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Vida útil (anos)</label>
+          <input type="number" id="item-vida-util" min="0" step="1" placeholder="Ex: 5">
+        </div>
+        <div class="field">
+          <label>Valor residual (R$)</label>
+          <input type="number" id="item-valor-residual" min="0" step="0.01" placeholder="0,00">
+        </div>
+      </div>
     </div>
     <div class="field-row">
       <div class="field">
@@ -734,6 +925,11 @@
       </div>
     </div>
     <button class="btn-primary" onclick="handleSaveItem()">Salvar item</button>
+
+    <div class="hidden" id="item-modal-danger-zone" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:10px;">
+      <button class="btn-outline" id="btn-toggle-ativo" style="flex:1;" onclick="handleToggleAtivoItem()">Desativar</button>
+      <button class="btn-outline" style="flex:1;border-color:var(--danger);color:var(--danger);" onclick="handleDeleteItem()">Excluir</button>
+    </div>
   </div>
 </div>
 
@@ -794,12 +990,40 @@
         <div class="di-value" id="detail-categoria">—</div>
       </div>
       <div class="di-card">
-        <div class="di-label" id="detail-extra-label">Fornecedor</div>
+        <div class="di-label" id="detail-extra-label">Localização</div>
         <div class="di-value" id="detail-extra-value">—</div>
       </div>
     </div>
 
     <button class="btn-primary hidden" id="btn-editar-item-detail" style="margin:16px 0 4px;" onclick="editFromDetail()">Editar item</button>
+    <button class="btn-outline hidden" id="btn-zerar-saldo" style="margin-bottom:16px;" onclick="handleZerarSaldo()">Zerar saldo</button>
+
+    <div class="hidden" id="detail-patrimonio-wrap">
+      <div class="section-head"><h3>Patrimônio</h3></div>
+      <div class="detail-info">
+        <div class="di-card">
+          <div class="di-label">Valor de aquisição</div>
+          <div class="di-value" id="detail-valor-aquisicao">—</div>
+        </div>
+        <div class="di-card">
+          <div class="di-label">Depreciação acumulada</div>
+          <div class="di-value" id="detail-depreciacao">—</div>
+        </div>
+        <div class="di-card">
+          <div class="di-label">Valor contábil atual</div>
+          <div class="di-value" id="detail-valor-contabil">—</div>
+        </div>
+        <div class="di-card">
+          <div class="di-label">% depreciado</div>
+          <div class="di-value" id="detail-percent-depreciado">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden" id="detail-tempo-wrap">
+      <div class="section-head"><h3>Tempo em cada local</h3></div>
+      <div id="detail-tempo-local"></div>
+    </div>
 
     <div class="section-head"><h3>Histórico deste item</h3></div>
     <div id="item-detail-historico"></div>
@@ -882,6 +1106,13 @@ async function saveItem(item){
   const { id, ...data } = item;
   await setDoc(ref, data, { merge: true });
   return ref.id;
+}
+
+// Exclui um item definitivamente do catálogo. O histórico de movimentações
+// não é apagado — passa a mostrar "Item removido" (ver describeMov).
+async function deleteItem(itemId){
+  const { db, doc, deleteDoc } = window.fb;
+  await deleteDoc(doc(db, 'itens', itemId));
 }
 
 // Grava vários itens de uma vez (importação de planilha) usando writeBatch —
@@ -968,7 +1199,6 @@ function startListeners(){
     renderDashboard();
     renderMateriais();
     populateMovItemSelect();
-    populateFornecedorFilter();
     if (currentUser && currentUser.role === 'admin'){
       renderRelatorio();
       renderObrasList();
@@ -1090,6 +1320,9 @@ window.onFirebaseAuthChange = async function(user){
 
   const initials = currentUser.nome.split(' ').filter(Boolean).slice(0,2).map(p=>p[0].toUpperCase()).join('') || 'U';
   document.getElementById('user-avatar').textContent = initials;
+  document.getElementById('user-avatar-sidebar').textContent = initials;
+  document.getElementById('sidebar-user-nome').textContent = currentUser.nome;
+  document.getElementById('sidebar-user-role').textContent = currentUser.role === 'admin' ? 'Admin / Almoxarife' : 'Solicitante';
 
   applyPermissions();
   initFormDefaults();
@@ -1100,7 +1333,9 @@ function applyPermissions(){
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('btn-novo-item').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('nav-relatorio').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('nav-relatorio-desktop').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('btn-config').classList.toggle('hidden', !isAdmin);
+  document.getElementById('btn-config-desktop').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('btn-importar').classList.toggle('hidden', !isAdmin);
   document.getElementById('wrap-modelo-planilha').classList.toggle('hidden', !isAdmin);
   document.getElementById('btn-tipo-entrada').style.display = isAdmin ? 'flex' : 'none';
@@ -1125,7 +1360,7 @@ const titles = {
   dashboard: ['Dashboard','Visão geral do estoque'],
   materiais: ['Materiais e Ferramentas','Cadastro e consulta de itens'],
   movimentacao: ['Movimentação','Registrar entrada ou saída'],
-  relatorio: ['Relatório de Recebimento','Entradas por período e fornecedor'],
+  relatorio: ['Relatório','Movimentações por período, tipo e obra'],
 };
 
 function goTo(screen){
@@ -1146,11 +1381,23 @@ function goTo(screen){
    ========================================================================= */
 
 function renderDashboard(){
-  document.getElementById('kpi-total').textContent = itens.length;
-  const baixo = itens.filter(i => i.estoqueAtual <= i.estoqueMinimo).length;
+  const itensAtivos = itens.filter(i => i.ativo !== false);
+  document.getElementById('kpi-total').textContent = itensAtivos.length;
+  const baixo = itensAtivos.filter(i => i.estoqueAtual <= i.estoqueMinimo).length;
   document.getElementById('kpi-baixo').textContent = baixo;
   const saidasHoje = movimentacoes.filter(m => m.tipo === 'saida' && m.data === hojeStr).length;
   document.getElementById('kpi-saidas-hoje').textContent = saidasHoje;
+
+  const depreciacoes = itensAtivos.map(calcularDepreciacao).filter(Boolean);
+  document.getElementById('wrap-patrimonio').classList.toggle('hidden', depreciacoes.length === 0);
+  if (depreciacoes.length > 0){
+    const totalAquisicao = depreciacoes.reduce((s, d) => s + d.valorAquisicao, 0);
+    const totalDepreciacao = depreciacoes.reduce((s, d) => s + d.depreciacaoAcumulada, 0);
+    const totalContabil = depreciacoes.reduce((s, d) => s + d.valorContabilAtual, 0);
+    document.getElementById('kpi-valor-aquisicao').textContent = formatarMoeda(totalAquisicao);
+    document.getElementById('kpi-depreciacao').textContent = formatarMoeda(totalDepreciacao);
+    document.getElementById('kpi-valor-contabil').textContent = formatarMoeda(totalContabil);
+  }
 
   const wrap = document.getElementById('dash-movimentacoes');
   const ultimas = movimentacoes.slice(0,5);
@@ -1246,11 +1493,13 @@ function describeMov(m){
     };
   }
   const isIn = m.tipo === 'entrada';
-  const contexto = isIn ? (m.fornecedor || 'Fornecedor não informado') : (m.obra || 'Obra não informada');
+  const subText = isIn
+    ? `${escapeHtml(m.responsavel)} · ${fmtDate(m.data)}`
+    : `${escapeHtml(m.responsavel)} · ${escapeHtml(m.obra || 'Obra não informada')} · ${fmtDate(m.data)}`;
   return {
     cls: isIn ? 'in' : 'out', nome,
     qtyText: `${isIn ? '+' : '-'}${m.quantidade} ${unidade}`,
-    subText: `${escapeHtml(m.responsavel)} · ${escapeHtml(contexto)} · ${fmtDate(m.data)}`
+    subText
   };
 }
 
@@ -1303,15 +1552,25 @@ function filterStatus(status){
 }
 
 function renderMateriais(){
-  const term = (document.getElementById('search-item').value || '').toLowerCase();
+  const term = (document.getElementById('search-item').value || '').toLowerCase().trim();
   const wrap = document.getElementById('lista-materiais');
+  const mostrarInativos = document.getElementById('chk-mostrar-inativos').checked;
+
+  const termos = term.split(/\s+/).filter(Boolean);
 
   let lista = itens.filter(i => {
     const matchCat = currentCatFilter === 'Todos' || i.categoria === currentCatFilter;
     const matchStatus = currentStatusFilter === 'Todos' || i.status === currentStatusFilter;
-    const matchTerm = i.nome.toLowerCase().includes(term) || i.fornecedor.toLowerCase().includes(term);
-    return matchCat && matchStatus && matchTerm;
+    const matchAtivo = mostrarInativos || i.ativo !== false;
+    const alvo = `${i.nome} ${i.categoria} ${i.localizacaoAtual || ''}`.toLowerCase();
+    const matchTerm = termos.length === 0 || termos.every(t => alvo.includes(t));
+    return matchCat && matchStatus && matchAtivo && matchTerm;
   });
+
+  lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+  document.getElementById('materiais-contador').textContent =
+    `${lista.length} ${lista.length === 1 ? 'item encontrado' : 'itens encontrados'}`;
 
   if (lista.length === 0){
     wrap.innerHTML = '<div class="empty-state">Nenhum item encontrado.</div>';
@@ -1330,9 +1589,7 @@ function renderMateriais(){
       ? `<img class="item-photo" src="${item.foto}" alt="${escapeHtml(item.nome)}">`
       : `<div class="item-photo placeholder">${initials}</div>`;
     const isTool = item.categoria === 'Ferramenta' || item.categoria === 'Equipamento';
-    const metaLine = isTool
-      ? `Local atual: ${item.localizacaoAtual || 'Almoxarifado Central'}`
-      : (item.fornecedor || 'Sem fornecedor');
+    const metaLine = `Local atual: ${item.localizacaoAtual || 'Almoxarifado Central'}`;
     const toolTags = isTool
       ? `<span class="tag ${statusClass[item.status] || 'status-disponivel'}">${item.status || 'Disponível'}</span>${item.tipoPropriedade === 'Alugada' ? '<span class="tag rented">Alugada</span>' : ''}`
       : '';
@@ -1343,13 +1600,14 @@ function renderMateriais(){
         </button>`
       : '';
     return `
-      <div class="item-card" onclick="openItemDetail('${item.id}')">
+      <div class="item-card" onclick="openItemDetail('${item.id}')" style="${item.ativo === false ? 'opacity:0.55;' : ''}">
         ${photoHtml}
         <div class="item-body">
           <div class="item-name">${escapeHtml(item.nome)}</div>
           <div class="item-meta">${escapeHtml(metaLine)}</div>
           <div class="item-tags">
             <span class="tag cat">${item.categoria}</span>
+            ${item.ativo === false ? '<span class="tag status-devolvido">Desativado</span>' : ''}
             ${isCrit ? '<span class="tag crit">Esgotado</span>' : (isLow ? '<span class="tag low">Estoque baixo</span>' : '')}
             ${toolTags}
           </div>
@@ -1380,34 +1638,44 @@ function openItemModal(itemId){
     document.getElementById('item-nome').value = item.nome;
     document.getElementById('item-categoria').value = item.categoria;
     document.getElementById('item-unidade').value = item.unidade;
-    document.getElementById('item-fornecedor').value = item.fornecedor;
     ensureOptionExists(document.getElementById('item-localizacao'), item.localizacaoAtual || 'Almoxarifado Central');
     document.getElementById('item-status').value = item.status || 'Disponível';
     document.getElementById('item-propriedade').value = item.tipoPropriedade || 'Própria';
+    document.getElementById('item-valor-aquisicao').value = item.valorAquisicao || '';
+    document.getElementById('item-data-aquisicao').value = item.dataAquisicao || '';
+    document.getElementById('item-vida-util').value = item.vidaUtilAnos || '';
+    document.getElementById('item-valor-residual').value = item.valorResidual || '';
     document.getElementById('item-estoque-atual').value = item.estoqueAtual;
     document.getElementById('item-estoque-minimo').value = item.estoqueMinimo;
     if (item.foto){
       preview.innerHTML = `<img src="${item.foto}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`;
       pendingPhotoData = item.foto;
     }
+    document.getElementById('item-modal-danger-zone').classList.remove('hidden');
+    document.getElementById('btn-toggle-ativo').textContent = item.ativo === false ? 'Reativar' : 'Desativar';
   } else {
     document.getElementById('modal-item-title').textContent = 'Novo item';
     document.getElementById('item-nome').value = '';
     document.getElementById('item-categoria').value = 'Insumo';
     document.getElementById('item-unidade').value = 'Un';
-    document.getElementById('item-fornecedor').value = '';
     document.getElementById('item-localizacao').value = 'Almoxarifado Central';
     document.getElementById('item-status').value = 'Disponível';
     document.getElementById('item-propriedade').value = 'Própria';
+    document.getElementById('item-valor-aquisicao').value = '';
+    document.getElementById('item-data-aquisicao').value = '';
+    document.getElementById('item-vida-util').value = '';
+    document.getElementById('item-valor-residual').value = '';
     document.getElementById('item-estoque-atual').value = '';
     document.getElementById('item-estoque-minimo').value = '';
+    document.getElementById('item-modal-danger-zone').classList.add('hidden');
   }
   toggleLocalizacaoField();
   modal.classList.remove('hidden');
 }
 
-// Mostra os campos de Localização/Status/Propriedade só para Ferramenta/Equipamento —
-// insumos e EPIs não circulam entre obras, são consumidos.
+// Mostra Status/Propriedade/Patrimônio só para Ferramenta/Equipamento —
+// insumos e EPIs têm localização (onde estão guardados), mas não têm esses
+// controles de ciclo de vida/depreciação.
 function toggleLocalizacaoField(){
   const cat = document.getElementById('item-categoria').value;
   const isTool = cat === 'Ferramenta' || cat === 'Equipamento';
@@ -1436,17 +1704,22 @@ async function handleSaveItem(){
 
   const categoria = document.getElementById('item-categoria').value;
   const isTool = categoria === 'Ferramenta' || categoria === 'Equipamento';
+  const itemExistente = editingItemId ? itens.find(i => i.id === editingItemId) : null;
   const item = {
     id: editingItemId || null,
     nome,
     categoria,
     unidade: document.getElementById('item-unidade').value,
-    fornecedor: document.getElementById('item-fornecedor').value.trim(),
-    localizacaoAtual: isTool ? (document.getElementById('item-localizacao').value.trim() || 'Almoxarifado Central') : null,
+    localizacaoAtual: document.getElementById('item-localizacao').value.trim() || 'Almoxarifado Central',
     status: isTool ? document.getElementById('item-status').value : null,
     tipoPropriedade: isTool ? document.getElementById('item-propriedade').value : null,
+    valorAquisicao: isTool ? (Number(document.getElementById('item-valor-aquisicao').value) || null) : null,
+    dataAquisicao: isTool ? (document.getElementById('item-data-aquisicao').value || null) : null,
+    vidaUtilAnos: isTool ? (Number(document.getElementById('item-vida-util').value) || null) : null,
+    valorResidual: isTool ? (Number(document.getElementById('item-valor-residual').value) || 0) : null,
     estoqueAtual: Number(document.getElementById('item-estoque-atual').value) || 0,
     estoqueMinimo: Number(document.getElementById('item-estoque-minimo').value) || 0,
+    ativo: itemExistente ? (itemExistente.ativo !== false) : true,
     foto: pendingPhotoData,
   };
 
@@ -1460,11 +1733,52 @@ async function handleSaveItem(){
   }
 }
 
+// Desativa (ou reativa) um item — some das listas/seleção de movimentação
+// por padrão, mas mantém o cadastro e o histórico intactos. É a opção mais
+// segura pra "aposentar" um item sem perder dados.
+async function handleToggleAtivoItem(){
+  if (!editingItemId) return;
+  const item = itens.find(i => i.id === editingItemId);
+  if (!item) return;
+  const novoAtivo = item.ativo === false;
+  try {
+    await saveItem({ ...item, ativo: novoAtivo });
+    closeItemModal();
+    showToast(novoAtivo ? 'Item reativado' : 'Item desativado');
+  } catch (e) {
+    console.error(e);
+    showToast('Erro ao atualizar item');
+  }
+}
+
+// Exclui o item definitivamente. Avisa se ainda tiver estoque, já que a
+// exclusão não pode ser desfeita.
+async function handleDeleteItem(){
+  if (!editingItemId) return;
+  const item = itens.find(i => i.id === editingItemId);
+  if (!item) return;
+
+  let aviso = `Excluir "${item.nome}" definitivamente? Essa ação não pode ser desfeita.`;
+  if (item.estoqueAtual > 0){
+    aviso += `\n\nAtenção: ele ainda tem ${item.estoqueAtual} ${item.unidade} em estoque.`;
+  }
+  if (!confirm(aviso)) return;
+
+  try {
+    await deleteItem(editingItemId);
+    closeItemModal();
+    showToast('Item excluído');
+  } catch (e) {
+    console.error(e);
+    showToast('Erro ao excluir item');
+  }
+}
+
 /* =========================================================================
    IMPORTAÇÃO EM MASSA — cadastra vários itens de uma vez a partir de uma
    planilha .xlsx/.xls/.csv. Colunas aceitas (nomes flexíveis, sem acento
-   também funciona): Nome, Categoria, Unidade, Fornecedor, Estoque Atual,
-   Estoque Mínimo, Localização, Status, Propriedade.
+   também funciona): Nome, Categoria, Unidade, Localização, Estoque Atual,
+   Estoque Mínimo, Status, Propriedade.
    ========================================================================= */
 
 const CATEGORIAS_VALIDAS = ['Insumo', 'Ferramenta', 'Equipamento', 'EPI'];
@@ -1487,8 +1801,8 @@ function pegarCampo(linha, ...nomesPossiveis){
 
 function baixarModeloPlanilha(){
   const dados = [
-    { 'Nome': 'Cimento CP-II 50kg', 'Categoria': 'Insumo', 'Unidade': 'Saco', 'Fornecedor': 'Votorantim Cimentos', 'Estoque Atual': 100, 'Estoque Mínimo': 30, 'Localização': '', 'Status': '', 'Propriedade': '' },
-    { 'Nome': 'Furadeira de Impacto', 'Categoria': 'Ferramenta', 'Unidade': 'Un', 'Fornecedor': 'Casa do Construtor', 'Estoque Atual': 3, 'Estoque Mínimo': 1, 'Localização': 'Almoxarifado Central', 'Status': 'Disponível', 'Propriedade': 'Própria' },
+    { 'Nome': 'Cimento CP-II 50kg', 'Categoria': 'Insumo', 'Unidade': 'Saco', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 100, 'Estoque Mínimo': 30, 'Status': '', 'Propriedade': '' },
+    { 'Nome': 'Furadeira de Impacto', 'Categoria': 'Ferramenta', 'Unidade': 'Un', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 3, 'Estoque Mínimo': 1, 'Status': 'Disponível', 'Propriedade': 'Própria' },
   ];
   const ws = XLSX.utils.json_to_sheet(dados);
   const wb = XLSX.utils.book_new();
@@ -1526,11 +1840,10 @@ function handleImportFile(evt){
         const isTool = categoria === 'Ferramenta' || categoria === 'Equipamento';
 
         const unidade = String(pegarCampo(linha, 'Unidade', 'Un', 'Unidade de medida')).trim() || 'Un';
-        const fornecedor = String(pegarCampo(linha, 'Fornecedor')).trim();
         const estoqueAtual = Number(pegarCampo(linha, 'Estoque Atual', 'Estoque', 'Quantidade', 'Qtd')) || 0;
         const estoqueMinimo = Number(pegarCampo(linha, 'Estoque Mínimo', 'Estoque Minimo', 'Minimo', 'Mínimo', 'Ponto de ressuprimento')) || 0;
 
-        const localizacaoAtual = isTool ? (String(pegarCampo(linha, 'Localização', 'Localizacao', 'Local')).trim() || 'Almoxarifado Central') : null;
+        const localizacaoAtual = String(pegarCampo(linha, 'Localização', 'Localizacao', 'Local')).trim() || 'Almoxarifado Central';
         const statusBruto = String(pegarCampo(linha, 'Status')).trim();
         const statusValido = ['Disponível', 'Em uso', 'Manutenção', 'Devolvido'].find(s => s.toLowerCase() === statusBruto.toLowerCase());
         const status = isTool ? (statusValido || 'Disponível') : null;
@@ -1538,8 +1851,8 @@ function handleImportFile(evt){
         const tipoPropriedade = isTool ? (propriedadeBruta.toLowerCase() === 'alugada' ? 'Alugada' : 'Própria') : null;
 
         itensParaImportar.push({
-          nome, categoria, unidade, fornecedor, estoqueAtual, estoqueMinimo,
-          localizacaoAtual, status, tipoPropriedade, foto: null
+          nome, categoria, unidade, estoqueAtual, estoqueMinimo,
+          localizacaoAtual, status, tipoPropriedade, ativo: true, foto: null
         });
       });
 
@@ -1573,34 +1886,38 @@ function handleImportFile(evt){
 function exportarRelatorioExcel(){
   const ini = document.getElementById('rel-data-ini').value;
   const fim = document.getElementById('rel-data-fim').value;
-  const fornecedor = document.getElementById('rel-fornecedor').value;
+  const tipo = document.getElementById('rel-tipo').value;
+  const obra = document.getElementById('rel-obra').value;
 
-  let entradas = movimentacoes.filter(m => m.tipo === 'entrada');
-  if (ini) entradas = entradas.filter(m => m.data >= ini);
-  if (fim) entradas = entradas.filter(m => m.data <= fim);
-  if (fornecedor) entradas = entradas.filter(m => m.fornecedor === fornecedor);
+  let lista = movimentacoes.slice();
+  if (ini) lista = lista.filter(m => m.data >= ini);
+  if (fim) lista = lista.filter(m => m.data <= fim);
+  if (tipo) lista = lista.filter(m => m.tipo === tipo);
+  if (obra) lista = lista.filter(m => m.obra === obra || m.obraOrigem === obra || m.obraDestino === obra);
 
-  if (entradas.length === 0){
-    showToast('Nenhum recebimento para exportar com esse filtro');
+  if (lista.length === 0){
+    showToast('Nenhuma movimentação para exportar com esse filtro');
     return;
   }
 
-  const linhas = entradas.map(m => {
+  const rotuloTipo = { entrada:'Entrada', saida:'Saída', transferencia:'Transferência', ajuste:'Ajuste' };
+  const linhas = lista.map(m => {
     const item = itens.find(i => i.id === m.itemId);
     return {
+      'Tipo': rotuloTipo[m.tipo] || m.tipo,
       'Item': item ? item.nome : 'Item removido',
-      'Quantidade': m.quantidade,
+      'Quantidade': m.tipo === 'ajuste' ? `${m.quantidadeAnterior} → ${m.quantidadeNova}` : m.quantidade,
       'Unidade': item ? item.unidade : '',
-      'Fornecedor': m.fornecedor || '',
-      'Recebido por': m.responsavel,
+      'Obra/Local': m.obra || m.obraDestino || '',
+      'Responsável': m.responsavel,
       'Data': fmtDate(m.data)
     };
   });
 
   const ws = XLSX.utils.json_to_sheet(linhas);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Recebimentos');
-  XLSX.writeFile(wb, `relatorio-recebimento-${hojeStr}.xlsx`);
+  XLSX.utils.book_append_sheet(wb, ws, 'Movimentações');
+  XLSX.writeFile(wb, `relatorio-movimentacoes-${hojeStr}.xlsx`);
 }
 
 /* =========================================================================
@@ -1622,16 +1939,44 @@ function openItemDetail(itemId){
   document.getElementById('detail-estoque').textContent = `${item.estoqueAtual} ${item.unidade}`;
   document.getElementById('detail-minimo').textContent = `${item.estoqueMinimo} ${item.unidade}`;
   document.getElementById('detail-categoria').textContent = item.categoria;
-  document.getElementById('detail-extra-label').textContent = isTool ? 'Localização atual' : 'Fornecedor';
-  document.getElementById('detail-extra-value').textContent = isTool
-    ? (item.localizacaoAtual || 'Almoxarifado Central')
-    : (item.fornecedor || '—');
+  document.getElementById('detail-extra-label').textContent = 'Localização';
+  document.getElementById('detail-extra-value').textContent = item.localizacaoAtual || 'Almoxarifado Central';
 
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('btn-editar-item-detail').classList.toggle('hidden', !isAdmin);
+  document.getElementById('btn-zerar-saldo').classList.toggle('hidden', !isAdmin || item.estoqueAtual <= 0);
+
+  const dep = calcularDepreciacao(item);
+  document.getElementById('detail-patrimonio-wrap').classList.toggle('hidden', !dep);
+  if (dep){
+    document.getElementById('detail-valor-aquisicao').textContent = formatarMoeda(dep.valorAquisicao);
+    document.getElementById('detail-depreciacao').textContent = formatarMoeda(dep.depreciacaoAcumulada);
+    document.getElementById('detail-valor-contabil').textContent = formatarMoeda(dep.valorContabilAtual);
+    document.getElementById('detail-percent-depreciado').textContent =
+      (dep.totalmenteDepreciado ? '100% (totalmente depreciado)' : `${dep.percentDepreciado.toFixed(0)}%`);
+  }
+
+  document.getElementById('detail-tempo-wrap').classList.toggle('hidden', !isTool);
+  if (isTool) renderTempoPorLocal(itemId);
 
   renderItemHistory(itemId);
   document.getElementById('modal-item-detail').classList.remove('hidden');
+}
+
+function renderTempoPorLocal(itemId){
+  const wrap = document.getElementById('detail-tempo-local');
+  const segmentos = calcularTempoPorLocal(itemId);
+  wrap.innerHTML = segmentos.map(s => {
+    const periodo = s.desde
+      ? `${fmtDate(s.desde)} até ${s.atual ? 'hoje' : fmtDate(s.ate)}`
+      : (s.atual ? 'desde o cadastro' : `até ${fmtDate(s.ate)}`);
+    const tempoTexto = s.dias === null ? '—' : (s.dias === 0 ? 'hoje' : `${s.dias} dia${s.dias > 1 ? 's' : ''}`);
+    return `
+      <div class="obra-dash-row">
+        <div><div class="od-name">${escapeHtml(s.local)}${s.atual ? ' (atual)' : ''}</div><div class="od-sub">${periodo}</div></div>
+        <div class="od-qty">${tempoTexto}</div>
+      </div>`;
+  }).join('');
 }
 
 function closeItemDetail(){
@@ -1643,6 +1988,29 @@ function editFromDetail(){
   const itemId = currentDetailItemId;
   closeItemDetail();
   openItemModal(itemId);
+}
+
+// Zera o saldo do item com um clique — registra como um ajuste (mesmo
+// mecanismo do Ajuste manual), usando automaticamente o nome de quem está
+// logado como responsável, sem precisar digitar nada.
+async function handleZerarSaldo(){
+  const itemId = currentDetailItemId;
+  const item = itens.find(i => i.id === itemId);
+  if (!item) return;
+  if (!confirm(`Zerar o saldo de "${item.nome}"? Estoque atual: ${item.estoqueAtual} ${item.unidade} → 0.`)) return;
+
+  const mov = {
+    tipo: 'ajuste', itemId, data: hojeStr, motivo: 'Outro', responsavel: currentUser.nome,
+    quantidadeAnterior: item.estoqueAtual, quantidadeNova: 0
+  };
+  try {
+    await saveMovimentacao(mov);
+    closeItemDetail();
+    showToast('Saldo zerado');
+  } catch (e) {
+    console.error(e);
+    showToast('Erro ao zerar saldo');
+  }
 }
 
 function renderItemHistory(itemId){
@@ -1712,20 +2080,20 @@ async function handleQuickTransfer(){
 
 function initFormDefaults(){
   document.getElementById('mov-data').value = hojeStr;
-  populateFornecedorFilter();
   currentTipoMov = currentUser.role === 'admin' ? 'entrada' : 'saida';
   setTipoMov(currentTipoMov);
 }
 
 function populateMovItemSelect(){
   const sel = document.getElementById('mov-item');
+  const ativos = itens.filter(i => i.ativo !== false);
   // Transferência só faz sentido para ferramentas/equipamentos, que não são consumidos.
   const lista = currentTipoMov === 'transferencia'
-    ? itens.filter(i => i.categoria === 'Ferramenta' || i.categoria === 'Equipamento')
-    : itens;
+    ? ativos.filter(i => i.categoria === 'Ferramenta' || i.categoria === 'Equipamento')
+    : ativos;
   sel.innerHTML = lista.length
     ? lista.map(i => `<option value="${i.id}">${escapeHtml(i.nome)} (${i.unidade})</option>`).join('')
-    : '<option value="">Nenhuma ferramenta/equipamento cadastrado</option>';
+    : '<option value="">Nenhum item disponível</option>';
   handleMovItemChange();
 }
 
@@ -1748,7 +2116,6 @@ function setTipoMov(tipo){
   document.getElementById('wrap-qtd').classList.toggle('hidden', tipo === 'ajuste');
   document.getElementById('wrap-contado').classList.toggle('hidden', tipo !== 'ajuste');
   document.getElementById('wrap-motivo').classList.toggle('hidden', tipo !== 'ajuste');
-  document.getElementById('wrap-fornecedor').classList.toggle('hidden', tipo !== 'entrada');
   document.getElementById('wrap-obra').classList.toggle('hidden', tipo !== 'saida');
   document.getElementById('wrap-obra-origem').classList.toggle('hidden', tipo !== 'transferencia');
   document.getElementById('wrap-obra-destino').classList.toggle('hidden', tipo !== 'transferencia');
@@ -1796,7 +2163,6 @@ async function handleSaveMovimentacao(){
     const quantidade = Number(document.getElementById('mov-qtd').value);
     if (!quantidade || quantidade <= 0){ showToast('Informe uma quantidade válida'); return; }
     const obra = document.getElementById('mov-obra').value.trim();
-    const fornecedor = document.getElementById('mov-fornecedor').value.trim();
     if (currentTipoMov === 'saida' && !obra){ showToast('Informe a obra / frente de serviço'); return; }
     if (currentTipoMov === 'saida' && quantidade > item.estoqueAtual){
       showToast('Quantidade maior que o estoque disponível');
@@ -1809,7 +2175,7 @@ async function handleSaveMovimentacao(){
         if (!ok) return;
       }
     }
-    mov = { tipo: currentTipoMov, itemId, quantidade, data, obra, fornecedor, responsavel };
+    mov = { tipo: currentTipoMov, itemId, quantidade, data, obra, responsavel };
   }
 
   const btn = document.getElementById('btn-salvar-mov');
@@ -1820,7 +2186,6 @@ async function handleSaveMovimentacao(){
     document.getElementById('mov-contado').value = '';
     document.getElementById('mov-responsavel').value = '';
     document.getElementById('mov-obra').value = '';
-    document.getElementById('mov-fornecedor').value = '';
     document.getElementById('mov-obra-destino').value = '';
     document.getElementById('mov-data').value = hojeStr;
     const msgs = { entrada:'Entrada registrada', saida:'Saída registrada', transferencia:'Transferência registrada', ajuste:'Ajuste registrado' };
@@ -1843,17 +2208,8 @@ function renderMovimentacoes(){
 }
 
 /* =========================================================================
-   RELATÓRIO DE RECEBIMENTO
+   RELATÓRIO — MOVIMENTAÇÕES
    ========================================================================= */
-
-function populateFornecedorFilter(){
-  const sel = document.getElementById('rel-fornecedor');
-  const fornecedores = [...new Set(itens.map(i => i.fornecedor).filter(Boolean))].sort();
-  sel.innerHTML = '<option value="">Todos os fornecedores</option>' +
-    fornecedores.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
-  document.getElementById('lista-fornecedores').innerHTML =
-    fornecedores.map(f => `<option value="${escapeHtml(f)}">`).join('');
-}
 
 /* =========================================================================
    AUTOCOMPLETE — sugestões de responsável a partir do histórico já digitado
@@ -1870,8 +2226,18 @@ function populateAutocompleteLists(){
    em vez de texto livre (evita erro de digitação e divide relatórios por obra)
    ========================================================================= */
 
+const NOME_ALMOXARIFADO_CENTRAL = 'Almoxarifado Central';
+
+function ehNomeReservado(nome){
+  return String(nome || '').trim().toLowerCase() === NOME_ALMOXARIFADO_CENTRAL.toLowerCase();
+}
+
+// "Almoxarifado Central" é automático — sempre existe, não é um documento
+// cadastrado. Se alguém cadastrar uma obra com esse mesmo nome por engano,
+// ela é ignorada aqui pra não duplicar nas listas.
 function buildObraOptions(includeAlmoxarifado){
-  const nomes = includeAlmoxarifado ? ['Almoxarifado Central', ...obras.map(o => o.nome)] : obras.map(o => o.nome);
+  const obrasReais = obras.filter(o => !ehNomeReservado(o.nome));
+  const nomes = includeAlmoxarifado ? [NOME_ALMOXARIFADO_CENTRAL, ...obrasReais.map(o => o.nome)] : obrasReais.map(o => o.nome);
   if (nomes.length === 0){
     return '<option value="">Cadastre uma obra na engrenagem (⚙️) no topo</option>';
   }
@@ -1907,6 +2273,7 @@ function populateObraSelects(){
   fillObraSelect(document.getElementById('qt-destino'), true, null);
   fillObraSelect(document.getElementById('item-localizacao'), true, null);
   fillObraSelect(document.getElementById('dash-obra-select'), true, null);
+  fillObraSelect(document.getElementById('rel-obra'), true, 'Todas as obras');
   renderObraDashboard();
 }
 
@@ -1914,6 +2281,10 @@ async function handleAddObra(){
   const input = document.getElementById('nova-obra-nome');
   const nome = input.value.trim();
   if (!nome){ showToast('Informe o nome da obra'); return; }
+  if (ehNomeReservado(nome)){
+    showToast('"Almoxarifado Central" já existe automaticamente — não precisa cadastrar');
+    return;
+  }
   const jaExiste = obras.some(o => o.nome.toLowerCase() === nome.toLowerCase());
   if (jaExiste){ showToast('Essa obra já está cadastrada'); return; }
 
@@ -1928,19 +2299,24 @@ async function handleAddObra(){
 }
 
 async function handleDeleteObra(obraId, nome){
-  // Só deixa remover se não houver mais nenhuma ferramenta/equipamento
-  // localizado ali — precisa transferir tudo pra outro lugar primeiro.
-  const itensNaObra = itens.filter(i =>
-    (i.categoria === 'Ferramenta' || i.categoria === 'Equipamento') &&
-    (i.localizacaoAtual || 'Almoxarifado Central') === nome
-  );
-  if (itensNaObra.length > 0){
-    const listaNomes = itensNaObra.map(i => i.nome).join(', ');
-    alert(`Não dá pra remover "${nome}" ainda — tem ferramenta/equipamento lá: ${listaNomes}.\n\nTransfira esses itens pra outro local (Movimentar > Transferir, ou o botão "Transferir" no card do item) e tente remover de novo.`);
-    return;
+  // Caso especial: "Almoxarifado Central" cadastrado por engano (já existe
+  // automaticamente) — remover o registro duplicado não afeta nada, então
+  // pula a checagem de itens ali.
+  if (!ehNomeReservado(nome)){
+    // Só deixa remover se não houver mais nenhuma ferramenta/equipamento
+    // localizado ali — precisa transferir tudo pra outro lugar antes.
+    const itensNaObra = itens.filter(i =>
+      (i.categoria === 'Ferramenta' || i.categoria === 'Equipamento') &&
+      (i.localizacaoAtual || 'Almoxarifado Central') === nome
+    );
+    if (itensNaObra.length > 0){
+      const listaNomes = itensNaObra.map(i => i.nome).join(', ');
+      alert(`Não dá pra remover "${nome}" ainda — tem ferramenta/equipamento lá: ${listaNomes}.\n\nTransfira esses itens pra outro local (Movimentar > Transferir, ou o botão "Transferir" no card do item) e tente remover de novo.`);
+      return;
+    }
   }
 
-  if (!confirm(`Remover a obra "${nome}" da lista? Isso não apaga movimentações já registradas com esse nome.`)) return;
+  if (!confirm(`Remover "${nome}" da lista? Isso não apaga movimentações já registradas com esse nome.`)) return;
   try {
     await deleteObra(obraId);
     showToast('Obra removida');
@@ -1958,13 +2334,14 @@ function renderObrasList(){
     return;
   }
   wrap.innerHTML = obras.map(o => {
+    const duplicado = ehNomeReservado(o.nome);
     const qtdItensLa = itens.filter(i =>
       (i.categoria === 'Ferramenta' || i.categoria === 'Equipamento') &&
       (i.localizacaoAtual || 'Almoxarifado Central') === o.nome
     ).length;
-    const badge = qtdItensLa > 0
-      ? `<span class="tag low" style="margin-right:8px;">${qtdItensLa} ferramenta${qtdItensLa > 1 ? 's' : ''}</span>`
-      : '';
+    const badge = duplicado
+      ? `<span class="tag crit" style="margin-right:8px;">duplicado — pode remover</span>`
+      : (qtdItensLa > 0 ? `<span class="tag low" style="margin-right:8px;">${qtdItensLa} ferramenta${qtdItensLa > 1 ? 's' : ''}</span>` : '');
     return `
     <div class="obra-row">
       <span>${escapeHtml(o.nome)}</span>
@@ -1981,33 +2358,23 @@ function renderObrasList(){
 function renderRelatorio(){
   const ini = document.getElementById('rel-data-ini').value;
   const fim = document.getElementById('rel-data-fim').value;
-  const fornecedor = document.getElementById('rel-fornecedor').value;
+  const tipo = document.getElementById('rel-tipo').value;
+  const obra = document.getElementById('rel-obra').value;
 
-  let entradas = movimentacoes.filter(m => m.tipo === 'entrada');
-  if (ini) entradas = entradas.filter(m => m.data >= ini);
-  if (fim) entradas = entradas.filter(m => m.data <= fim);
-  if (fornecedor) entradas = entradas.filter(m => m.fornecedor === fornecedor);
+  let lista = movimentacoes.slice();
+  if (ini) lista = lista.filter(m => m.data >= ini);
+  if (fim) lista = lista.filter(m => m.data <= fim);
+  if (tipo) lista = lista.filter(m => m.tipo === tipo);
+  if (obra) lista = lista.filter(m => m.obra === obra || m.obraOrigem === obra || m.obraDestino === obra);
 
-  document.getElementById('rel-total').textContent = entradas.length;
+  document.getElementById('rel-total').textContent = lista.length;
 
   const wrap = document.getElementById('lista-relatorio');
-  if (entradas.length === 0){
-    wrap.innerHTML = '<div class="empty-state">Nenhum recebimento no período selecionado.</div>';
+  if (lista.length === 0){
+    wrap.innerHTML = '<div class="empty-state">Nenhuma movimentação no período/filtro selecionado.</div>';
     return;
   }
-  wrap.innerHTML = entradas.map(m => {
-    const item = itens.find(i => i.id === m.itemId);
-    const nome = item ? item.nome : 'Item removido';
-    const unidade = item ? item.unidade : '';
-    return `
-      <div class="report-row">
-        <div>
-          <div class="r-name">${escapeHtml(nome)}</div>
-          <div class="r-sub">${escapeHtml(m.fornecedor || 'Fornecedor não informado')} · recebido por ${escapeHtml(m.responsavel)} · ${fmtDate(m.data)}</div>
-        </div>
-        <div class="r-qty">+${m.quantidade} ${unidade}</div>
-      </div>`;
-  }).join('');
+  wrap.innerHTML = lista.map(m => renderHistoryRow(m, true)).join('');
 }
 
 /* =========================================================================
@@ -2016,6 +2383,60 @@ function renderRelatorio(){
 
 function escapeHtml(str){
   return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function formatarMoeda(valor){
+  return (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+// Calcula a depreciação linear de um item (Ferramenta/Equipamento) a partir
+// de valorAquisicao/dataAquisicao/vidaUtilAnos/valorResidual. Retorna null se
+// o item não tiver esses dados preenchidos (controle patrimonial é opcional).
+function calcularDepreciacao(item){
+  const valorAquisicao = Number(item.valorAquisicao) || 0;
+  const vidaUtilAnos = Number(item.vidaUtilAnos) || 0;
+  if (!item.dataAquisicao || valorAquisicao <= 0 || vidaUtilAnos <= 0) return null;
+
+  const valorResidual = Number(item.valorResidual) || 0;
+  const dataAq = new Date(item.dataAquisicao + 'T00:00:00');
+  const hoje = new Date();
+  const anosDecorridos = Math.max(0, (hoje - dataAq) / (1000 * 60 * 60 * 24 * 365.25));
+
+  const valorDepreciavel = Math.max(0, valorAquisicao - valorResidual);
+  const depreciacaoAnual = valorDepreciavel / vidaUtilAnos;
+  const depreciacaoAcumulada = Math.min(valorDepreciavel, depreciacaoAnual * anosDecorridos);
+  const valorContabilAtual = valorAquisicao - depreciacaoAcumulada;
+  const percentDepreciado = valorDepreciavel > 0 ? (depreciacaoAcumulada / valorDepreciavel) * 100 : 100;
+
+  return {
+    valorAquisicao, valorResidual, vidaUtilAnos, anosDecorridos,
+    depreciacaoAnual, depreciacaoAcumulada, valorContabilAtual, percentDepreciado,
+    totalmenteDepreciado: depreciacaoAcumulada >= valorDepreciavel
+  };
+}
+
+// Monta a linha do tempo de locais por onde um item passou, a partir do
+// histórico de transferências já registrado (não precisa de campo novo).
+function calcularTempoPorLocal(itemId){
+  const item = itens.find(i => i.id === itemId);
+  if (!item) return [];
+  const transfs = movimentacoes
+    .filter(m => m.itemId === itemId && m.tipo === 'transferencia')
+    .sort((a, b) => a.data.localeCompare(b.data));
+
+  if (transfs.length === 0){
+    return [{ local: item.localizacaoAtual || 'Almoxarifado Central', desde: null, ate: null, dias: null, atual: true }];
+  }
+
+  const segmentos = [{ local: transfs[0].obraOrigem || 'Almoxarifado Central', desde: null, ate: transfs[0].data, dias: null, atual: false }];
+  transfs.forEach((t, i) => {
+    const inicio = t.data;
+    const fim = (i + 1 < transfs.length) ? transfs[i + 1].data : null;
+    const dias = fim ? Math.round((new Date(fim+'T00:00:00') - new Date(inicio+'T00:00:00')) / (1000*60*60*24))
+                      : Math.round((new Date(hojeStr+'T00:00:00') - new Date(inicio+'T00:00:00')) / (1000*60*60*24));
+    segmentos.push({ local: t.obraDestino, desde: inicio, ate: fim, dias, atual: !fim });
+  });
+  return segmentos;
 }
 
 let toastTimer = null;
@@ -2047,7 +2468,7 @@ document.getElementById('modal-config').addEventListener('click', function(e){
 });
 
 // Preenche as três instâncias da logo a partir da constante base64
-document.querySelectorAll('#logo-login, #logo-topbar, #logo-print').forEach(img => {
+document.querySelectorAll('#logo-login, #logo-topbar, #logo-print, #logo-sidebar').forEach(img => {
   img.src = LOGO_BENG;
 });
 </script>
