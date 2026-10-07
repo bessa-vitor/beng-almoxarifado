@@ -4,9 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Almoxarifado | Controle de Estoque</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b4423">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Almoxarifado">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
   :root{
     --primary:#1F4E2C;
@@ -351,6 +361,48 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
 
+  /* ===== Visual "Gerencial": cartões de KPI, alertas e novos componentes ===== */
+  .summary-card{padding:14px 16px;display:flex;flex-direction:column;}
+  .summary-card .icon{display:none;}
+  .summary-card .lbl{order:-1;margin:0 0 6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);}
+  .summary-card .num{font-size:28px;color:var(--primary);}
+  #kpi-baixo{color:var(--danger);}
+  #kpi-saidas-hoje,#kpi-valor-estoque-baixo,#kpi-depreciacao{color:var(--accent);}
+  .topbar{background:#0b4423;}
+  .bottomnav .nav-btn{position:relative;}
+  .bottomnav .nav-btn.active::after{content:'';position:absolute;bottom:-6px;left:28%;right:28%;height:3px;border-radius:3px;background:var(--accent);}
+
+  .item-card.alert-baixo{border-color:#E6B94F;border-left-width:6px;background:linear-gradient(90deg,#FFF7E3 0%,#fff 45%);}
+  .item-card.alert-esgotado{border-color:#D9534F;border-left-width:6px;background:linear-gradient(90deg,#FDECEC 0%,#fff 45%);}
+  .item-value{font-size:11px;color:var(--text-muted);margin-top:3px;font-weight:600;}
+
+  .alert-filters{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;}
+  .alert-chip{flex-shrink:0;padding:7px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);font-size:12px;font-weight:700;color:var(--text-muted);white-space:nowrap;display:flex;align-items:center;gap:6px;}
+  .alert-chip::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--border);}
+  .alert-chip.baixo::before{background:#E6B94F;}
+  .alert-chip.esgotado::before{background:#D9534F;}
+  .alert-chip.active.todos{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .alert-chip.active.baixo{background:#FFF3D6;border-color:#E6B94F;color:#8a6522;}
+  .alert-chip.active.esgotado{background:#FDECEC;border-color:#D9534F;color:var(--danger);}
+
+  .repo-box{background:var(--surface);border:1px solid #F0C9C7;border-left:6px solid #D9534F;border-radius:var(--radius);padding:14px 16px;margin-bottom:18px;box-shadow:var(--shadow);}
+  .repo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .repo-head h3{margin:0;font-size:14px;}
+  .repo-head small{display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+  .repo-actions{display:flex;gap:8px;}
+  .repo-actions button{padding:8px 12px;border-radius:9px;border:1.5px solid var(--primary);background:#fff;color:var(--primary);font-size:12px;font-weight:700;}
+  .repo-list{max-height:300px;overflow-y:auto;}
+  .repo-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border);}
+  .repo-row.esgotado .od-name{color:var(--danger);}
+  .repo-qty{text-align:right;font-size:12.5px;}
+  .repo-qty small{display:block;color:var(--text-muted);font-size:11px;}
+  #scanner-reader video{width:100% !important;border-radius:14px;}
+  .repo-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:14px;cursor:pointer;box-shadow:none;}
+  .repo-banner-text b{display:block;font-size:13px;color:var(--danger);}
+  .repo-banner-text small{display:block;font-size:11.5px;color:var(--text-muted);margin-top:1px;}
+  .repo-banner-cta{font-size:12px;font-weight:700;color:var(--primary);white-space:nowrap;}
+  .repo-list{max-height:55vh;}
+
   /* =========================================================================
      DESKTOP (>= 900px) — barra lateral fixa + layouts em colunas.
      Abaixo de 900px nada aqui se aplica: o app continua exatamente mobile.
@@ -419,6 +471,17 @@
     .toast{bottom:32px;}
   }
 
+  @media (min-width:900px){
+    .sidebar{background:linear-gradient(180deg,#0b4423 0%,#073a1c 100%);}
+    .sidebar-brand{flex-direction:column;align-items:flex-start;gap:8px;padding:4px 6px 20px;}
+    .sidebar-logo{width:158px;height:auto;background:none;padding:0;border-radius:0;display:block;}
+    .sidebar-logo img{width:100%;height:auto;filter:brightness(0) invert(1);}
+    .sidebar-brand h1{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.65);font-weight:700;}
+    .sidebar-brand span{display:none;}
+    .sidebar .nav-btn.active{background:var(--accent);color:#fff;}
+    .sidebar-label{letter-spacing:.12em;}
+  }
+
   .print-header{display:none;}
   @media print{
     .topbar,.bottomnav,.toolbar,.cat-filters,.no-print,#screen-relatorio .filter-row,#screen-relatorio .btn-outline,#screen-relatorio .btn-primary{display:none !important;}
@@ -460,7 +523,7 @@
       <button class="btn-primary" id="btn-login" onclick="doLogin()">Entrar</button>
     </div>
     <p class="login-hint">Acesso via Firebase Authentication · fale com o admin para criar seu usuário</p>
-    <p class="login-hint" style="margin-top:4px;opacity:0.5;font-size:10.5px;">versão 2026-09-22</p>
+    <p class="login-hint" style="margin-top:4px;opacity:0.5;font-size:10.5px;">versão 2026-10-09</p>
   </div>
 
 
@@ -515,7 +578,7 @@
         </button>
       </div>
       <div style="text-align:center;padding-top:8px;">
-        <span style="color:rgba(255,255,255,0.35);font-size:9.5px;">versão 2026-09-22</span>
+        <span style="color:rgba(255,255,255,0.35);font-size:9.5px;">versão 2026-10-09</span>
       </div>
     </nav>
 
@@ -564,6 +627,14 @@
             <div class="num" id="kpi-saidas-hoje">0</div>
             <div class="lbl">Saídas registradas hoje</div>
           </div>
+        </div>
+
+        <div class="hidden repo-box" id="wrap-reposicao" onclick="openReposicao()">
+          <div class="repo-banner-text">
+            <b id="reposicao-titulo">Reposição necessária</b>
+            <small id="reposicao-resumo"></small>
+          </div>
+          <span class="repo-banner-cta">Ver lista de compras ›</span>
         </div>
 
         <div class="hidden" id="wrap-valor-estoque">
@@ -638,6 +709,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="search-item" placeholder="Buscar item..." oninput="renderMateriais()">
           </div>
+          <button class="btn-import" id="btn-scan-materiais" onclick="openScanner()" title="Escanear QR / código de barras"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></button>
           <button class="btn-import hidden" id="btn-importar" onclick="document.getElementById('import-file-input').click()" title="Importar planilha">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>
@@ -648,6 +720,7 @@
         </div>
         <div class="hidden" id="wrap-modelo-planilha" style="margin:-8px 0 14px;">
           <a onclick="baixarModeloPlanilha()" style="font-size:12px;color:var(--primary);font-weight:600;cursor:pointer;">Baixar modelo de planilha para importação</a>
+          <a onclick="imprimirEtiquetasLote()" style="font-size:12px;color:var(--primary);font-weight:600;cursor:pointer;margin-left:14px;">Imprimir etiquetas QR de todos os itens</a>
         </div>
         <div class="cat-filters" id="cat-filters">
           <button class="cat-chip active" data-cat="Todos" onclick="filterCat('Todos')">Todos</button>
@@ -662,6 +735,11 @@
           <button class="status-chip" data-status="Em uso" onclick="filterStatus('Em uso')">Em uso</button>
           <button class="status-chip" data-status="Manutenção" onclick="filterStatus('Manutenção')">Manutenção</button>
           <button class="status-chip" data-status="Devolvido" onclick="filterStatus('Devolvido')">Devolvidos</button>
+        </div>
+        <div class="alert-filters" id="alert-filters">
+          <button class="alert-chip todos active" data-alerta="todos" onclick="filterAlerta('todos')">Todos</button>
+          <button class="alert-chip esgotado" id="chip-alerta-esgotado" data-alerta="esgotado" onclick="filterAlerta('esgotado')">Esgotados (0)</button>
+          <button class="alert-chip baixo" id="chip-alerta-baixo" data-alerta="baixo" onclick="filterAlerta('baixo')">Estoque baixo (0)</button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
           <span id="materiais-contador" style="font-size:12px;color:var(--text-muted);">0 itens</span>
@@ -699,7 +777,10 @@
         <div class="card-form">
           <div class="field">
             <label>Item</label>
-            <select id="mov-item" onchange="handleMovItemChange()"></select>
+            <div style="display:flex;gap:8px;">
+              <select id="mov-item" onchange="handleMovItemChange()" style="flex:1;min-width:0;"></select>
+              <button type="button" class="btn-import" onclick="openScanner()" title="Escanear QR / código de barras"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></button>
+            </div>
           </div>
           <div class="field-row" id="wrap-qtd">
             <div class="field">
@@ -802,6 +883,7 @@
           <b id="rel-total">0</b>
         </div>
 
+        <div id="rel-custo-obra"></div>
         <div id="lista-relatorio"></div>
 
         <button class="btn-outline no-print" style="margin-top:16px;" onclick="exportarRelatorioExcel()">Exportar em Excel (.xlsx)</button>
@@ -856,6 +938,10 @@
     <div class="field">
       <label>Nome do item</label>
       <input type="text" id="item-nome" placeholder="Ex: Cimento CP-II 50kg">
+    </div>
+    <div class="field">
+      <label>Código / patrimônio (QR ou código de barras) — opcional</label>
+      <input type="text" id="item-codigo" placeholder="Vazio = o sistema usa o código interno no QR">
     </div>
     <div class="field-row">
       <div class="field">
@@ -948,15 +1034,58 @@
         <input type="number" id="item-estoque-minimo" min="0" step="0.01" placeholder="0">
       </div>
     </div>
-    <div class="field">
-      <label>Valor unitário (R$) — opcional</label>
-      <input type="number" id="item-valor-unitario" min="0" step="0.01" placeholder="Custo por unidade, pra calcular valor do estoque">
+    <div class="field-row">
+      <div class="field">
+        <label>Estoque ideal (meta de compra)</label>
+        <input type="number" id="item-estoque-ideal" min="0" step="0.01" placeholder="Vazio = 2× o mínimo">
+      </div>
+      <div class="field">
+        <label>Valor unitário (R$)</label>
+        <input type="number" id="item-valor-unitario" min="0" step="0.01" placeholder="Custo por unidade">
+      </div>
     </div>
     <button class="btn-primary" onclick="handleSaveItem()">Salvar item</button>
 
     <div class="hidden" id="item-modal-danger-zone" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:10px;">
       <button class="btn-outline" id="btn-toggle-ativo" style="flex:1;" onclick="handleToggleAtivoItem()">Desativar</button>
       <button class="btn-outline" style="flex:1;border-color:var(--danger);color:var(--danger);" onclick="handleDeleteItem()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LISTA DE COMPRAS (reposição) -->
+<div class="modal-overlay hidden" id="modal-reposicao">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3>Lista de compras</h3>
+      <button class="modal-close" onclick="closeReposicao()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <p id="reposicao-resumo-modal" style="margin:-8px 0 12px;font-size:12.5px;color:var(--text-muted);"></p>
+    <div class="repo-list" id="lista-reposicao"></div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn-outline" style="flex:1;" onclick="enviarListaComprasWhatsApp()">Enviar por WhatsApp</button>
+      <button class="btn-primary" style="flex:1;width:auto;" onclick="exportarListaCompras()">Baixar Excel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SCANNER (câmera / leitor USB) -->
+<div class="modal-overlay hidden" id="modal-scanner">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3>Escanear código</h3>
+      <button class="modal-close" onclick="closeScanner()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div id="scanner-reader" style="width:100%;min-height:240px;background:#0b1f12;border-radius:14px;overflow:hidden;"></div>
+    <p id="scanner-status" style="font-size:12px;color:var(--text-muted);margin:10px 0;">Aponte a câmera para o QR code ou código de barras.</p>
+    <div class="field" style="margin-bottom:0;">
+      <label>Ou digite / use um leitor USB</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="scanner-manual" placeholder="Código do item" onkeydown="if(event.key==='Enter'){handleManualScan();}">
+        <button class="btn-outline" style="width:auto;padding:0 18px;" onclick="handleManualScan()">Buscar</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1025,6 +1154,7 @@
 
     <button class="btn-primary hidden" id="btn-editar-item-detail" style="margin:16px 0 4px;" onclick="editFromDetail()">Editar item</button>
     <button class="btn-outline hidden" id="btn-zerar-saldo" style="margin-bottom:16px;" onclick="handleZerarSaldo()">Zerar saldo</button>
+    <button class="btn-outline hidden" id="btn-etiqueta-item" style="margin-bottom:16px;" onclick="abrirEtiquetaItem()">Gerar etiqueta QR</button>
 
     <div class="hidden" id="detail-patrimonio-wrap">
       <div class="section-head"><h3>Patrimônio</h3></div>
@@ -1119,6 +1249,7 @@ let obras = [];
 let currentTipoMov = 'entrada';
 let currentCatFilter = 'Todos';
 let currentStatusFilter = 'Todos';
+let currentAlertFilter = 'todos';
 let editingItemId = null;
 let pendingPhotoData = null;
 
@@ -1411,16 +1542,17 @@ function goTo(screen){
 function renderDashboard(){
   const itensAtivos = itens.filter(i => i.ativo !== false);
   document.getElementById('kpi-total').textContent = itensAtivos.length;
-  const baixo = itensAtivos.filter(i => i.estoqueAtual <= i.estoqueMinimo).length;
-  document.getElementById('kpi-baixo').textContent = baixo;
+  document.getElementById('kpi-baixo').textContent = itensAtivos.filter(i => statusEstoque(i) !== 'ok').length;
   const saidasHoje = movimentacoes.filter(m => m.tipo === 'saida' && m.data === hojeStr).length;
   document.getElementById('kpi-saidas-hoje').textContent = saidasHoje;
+
+  renderReposicao();
 
   const itensComValor = itensAtivos.filter(i => i.valorUnitario > 0);
   document.getElementById('wrap-valor-estoque').classList.toggle('hidden', itensComValor.length === 0);
   if (itensComValor.length > 0){
     const valorTotal = itensComValor.reduce((s, i) => s + i.estoqueAtual * i.valorUnitario, 0);
-    const valorBaixo = itensComValor.filter(i => i.estoqueAtual <= i.estoqueMinimo)
+    const valorBaixo = itensComValor.filter(i => statusEstoque(i) !== 'ok')
       .reduce((s, i) => s + i.estoqueAtual * i.valorUnitario, 0);
     document.getElementById('kpi-valor-estoque').textContent = formatarMoeda(valorTotal);
     document.getElementById('kpi-valor-estoque-baixo').textContent = formatarMoeda(valorBaixo);
@@ -1465,31 +1597,26 @@ function renderObraDashboard(){
     (i.localizacaoAtual || 'Almoxarifado Central') === obraSelecionada
   );
 
+  const saidasObra = movimentacoes.filter(m => m.tipo === 'saida' && m.obra === obraSelecionada);
   const totaisSaida = {};
-  movimentacoes
-    .filter(m => m.tipo === 'saida' && m.obra === obraSelecionada)
-    .forEach(m => {
-      totaisSaida[m.itemId] = (totaisSaida[m.itemId] || 0) + (Number(m.quantidade) || 0);
-    });
+  saidasObra.forEach(m => {
+    totaisSaida[m.itemId] = (totaisSaida[m.itemId] || 0) + (Number(m.quantidade) || 0);
+  });
   const materiaisEntregues = Object.entries(totaisSaida)
     .map(([itemId, total]) => ({ item: itens.find(i => i.id === itemId), total }))
     .filter(x => x.item);
 
-  // Resumo numérico: quantidade de equipamentos, valor patrimonial deles,
-  // e valor total de materiais já entregues pra essa obra (quando os itens
-  // tiverem valor de aquisição / valor unitário preenchidos).
   const valorFerramentasLa = ferramentasLa.reduce((s, i) => {
     const dep = calcularDepreciacao(i);
     return s + (dep ? dep.valorContabilAtual : 0);
   }, 0);
-  const valorMateriaisEntregues = materiaisEntregues.reduce((s, x) =>
-    s + (x.item.valorUnitario > 0 ? x.total * x.item.valorUnitario : 0), 0);
+  const valorMateriaisEntregues = saidasObra.reduce((s, m) => s + valorMov(m), 0);
 
   let html = '<div class="detail-info">';
   html += `<div class="di-card"><div class="di-label">Equipamentos na obra</div><div class="di-value">${ferramentasLa.length}</div></div>`;
   html += `<div class="di-card"><div class="di-label">Valor patrimonial lá</div><div class="di-value">${valorFerramentasLa > 0 ? formatarMoeda(valorFerramentasLa) : '—'}</div></div>`;
   html += `<div class="di-card"><div class="di-label">Itens de material distintos</div><div class="di-value">${materiaisEntregues.length}</div></div>`;
-  html += `<div class="di-card"><div class="di-label">Valor entregue (histórico)</div><div class="di-value">${valorMateriaisEntregues > 0 ? formatarMoeda(valorMateriaisEntregues) : '—'}</div></div>`;
+  html += `<div class="di-card"><div class="di-label">Custo de materiais (saídas)</div><div class="di-value">${valorMateriaisEntregues > 0 ? formatarMoeda(valorMateriaisEntregues) : '—'}</div></div>`;
   html += '</div>';
 
   html += '<div class="obra-dash-group"><h4>Ferramentas/equipamentos nessa obra</h4>';
@@ -1609,18 +1736,24 @@ function renderMateriais(){
   const term = (document.getElementById('search-item').value || '').toLowerCase().trim();
   const wrap = document.getElementById('lista-materiais');
   const mostrarInativos = document.getElementById('chk-mostrar-inativos').checked;
-
   const termos = term.split(/\s+/).filter(Boolean);
 
-  let lista = itens.filter(i => {
+  const base = itens.filter(i => {
     const matchCat = currentCatFilter === 'Todos' || i.categoria === currentCatFilter;
     const matchStatus = currentStatusFilter === 'Todos' || i.status === currentStatusFilter;
     const matchAtivo = mostrarInativos || i.ativo !== false;
-    const alvo = `${i.nome} ${i.categoria} ${i.localizacaoAtual || ''}`.toLowerCase();
+    const alvo = `${i.nome} ${i.categoria} ${i.localizacaoAtual || ''} ${i.codigo || ''}`.toLowerCase();
     const matchTerm = termos.length === 0 || termos.every(t => alvo.includes(t));
     return matchCat && matchStatus && matchAtivo && matchTerm;
   });
 
+  const nEsgotado = base.filter(i => statusEstoque(i) === 'esgotado').length;
+  const nBaixo = base.filter(i => statusEstoque(i) === 'baixo').length;
+  document.getElementById('chip-alerta-esgotado').textContent = `Esgotados (${nEsgotado})`;
+  document.getElementById('chip-alerta-baixo').textContent = `Estoque baixo (${nBaixo})`;
+  document.querySelectorAll('.alert-chip').forEach(el => el.classList.toggle('active', el.dataset.alerta === currentAlertFilter));
+
+  const lista = base.filter(i => currentAlertFilter === 'todos' || statusEstoque(i) === currentAlertFilter);
   lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 
   document.getElementById('materiais-contador').textContent =
@@ -1636,14 +1769,17 @@ function renderMateriais(){
     'Manutenção':'status-manutencao', 'Devolvido':'status-devolvido'
   };
   wrap.innerHTML = lista.map(item => {
-    const isCrit = item.estoqueMinimo > 0 && item.estoqueAtual <= 0;
-    const isLow = item.estoqueAtual <= item.estoqueMinimo;
+    const st = statusEstoque(item);
+    const cardClass = st === 'esgotado' ? 'alert-esgotado' : (st === 'baixo' ? 'alert-baixo' : '');
     const initials = item.nome.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
     const photoHtml = item.foto
       ? `<img class="item-photo" src="${item.foto}" alt="${escapeHtml(item.nome)}">`
       : `<div class="item-photo placeholder">${initials}</div>`;
     const isTool = item.categoria === 'Ferramenta' || item.categoria === 'Equipamento';
     const metaLine = `Local atual: ${item.localizacaoAtual || 'Almoxarifado Central'}`;
+    const valorLinha = item.valorUnitario > 0
+      ? `<div class="item-value">${formatarMoeda(item.valorUnitario)}/${escapeHtml(item.unidade)} · total ${formatarMoeda((Number(item.estoqueAtual) || 0) * item.valorUnitario)}</div>`
+      : '';
     const toolTags = isTool
       ? `<span class="tag ${statusClass[item.status] || 'status-disponivel'}">${item.status || 'Disponível'}</span>${item.tipoPropriedade === 'Alugada' ? '<span class="tag rented">Alugada</span>' : ''}`
       : '';
@@ -1654,15 +1790,16 @@ function renderMateriais(){
         </button>`
       : '';
     return `
-      <div class="item-card" onclick="openItemDetail('${item.id}')" style="${item.ativo === false ? 'opacity:0.55;' : ''}">
+      <div class="item-card ${cardClass}" onclick="openItemDetail('${item.id}')" style="${item.ativo === false ? 'opacity:0.55;' : ''}">
         ${photoHtml}
         <div class="item-body">
           <div class="item-name">${escapeHtml(item.nome)}</div>
           <div class="item-meta">${escapeHtml(metaLine)}</div>
+          ${valorLinha}
           <div class="item-tags">
             <span class="tag cat">${item.categoria}</span>
             ${item.ativo === false ? '<span class="tag status-devolvido">Desativado</span>' : ''}
-            ${isCrit ? '<span class="tag crit">Esgotado</span>' : (isLow ? '<span class="tag low">Estoque baixo</span>' : '')}
+            ${st === 'esgotado' ? '<span class="tag crit">Esgotado</span>' : (st === 'baixo' ? '<span class="tag low">Estoque baixo</span>' : '')}
             ${toolTags}
           </div>
         </div>
@@ -1702,6 +1839,8 @@ function openItemModal(itemId){
     document.getElementById('item-estoque-atual').value = item.estoqueAtual;
     document.getElementById('item-estoque-minimo').value = item.estoqueMinimo;
     document.getElementById('item-valor-unitario').value = item.valorUnitario || '';
+    document.getElementById('item-codigo').value = item.codigo || '';
+    document.getElementById('item-estoque-ideal').value = item.estoqueIdeal || '';
     if (item.foto){
       preview.innerHTML = `<img src="${item.foto}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`;
       pendingPhotoData = item.foto;
@@ -1723,6 +1862,8 @@ function openItemModal(itemId){
     document.getElementById('item-estoque-atual').value = '';
     document.getElementById('item-estoque-minimo').value = '';
     document.getElementById('item-valor-unitario').value = '';
+    document.getElementById('item-codigo').value = '';
+    document.getElementById('item-estoque-ideal').value = '';
     document.getElementById('item-modal-danger-zone').classList.add('hidden');
   }
   toggleLocalizacaoField();
@@ -1776,9 +1917,16 @@ async function handleSaveItem(){
     estoqueAtual: Number(document.getElementById('item-estoque-atual').value) || 0,
     estoqueMinimo: Number(document.getElementById('item-estoque-minimo').value) || 0,
     valorUnitario: Number(document.getElementById('item-valor-unitario').value) || null,
+    codigo: document.getElementById('item-codigo').value.trim() || null,
+    estoqueIdeal: Number(document.getElementById('item-estoque-ideal').value) || null,
     ativo: itemExistente ? (itemExistente.ativo !== false) : true,
     foto: pendingPhotoData,
   };
+
+  if (item.codigo){
+    const dup = itens.find(i => i.id !== editingItemId && (i.codigo || '').toLowerCase() === item.codigo.toLowerCase());
+    if (dup){ showToast(`Esse código já está no item "${dup.nome}"`); return; }
+  }
 
   try {
     await saveItem(item);
@@ -1858,8 +2006,8 @@ function pegarCampo(linha, ...nomesPossiveis){
 
 function baixarModeloPlanilha(){
   const dados = [
-    { 'Nome': 'Cimento CP-II 50kg', 'Categoria': 'Insumo', 'Unidade': 'Saco', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 100, 'Estoque Mínimo': 30, 'Valor Unitário': 32.5, 'Status': '', 'Propriedade': '' },
-    { 'Nome': 'Furadeira de Impacto', 'Categoria': 'Ferramenta', 'Unidade': 'Un', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 3, 'Estoque Mínimo': 1, 'Valor Unitário': 350, 'Status': 'Disponível', 'Propriedade': 'Própria' },
+    { 'Nome': 'Cimento CP-II 50kg', 'Categoria': 'Insumo', 'Unidade': 'Saco', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 100, 'Estoque Mínimo': 30, 'Valor Unitário': 32.5, 'Código': 'CIM-001', 'Status': '', 'Propriedade': '' },
+    { 'Nome': 'Furadeira de Impacto', 'Categoria': 'Ferramenta', 'Unidade': 'Un', 'Localização': 'Almoxarifado Central', 'Estoque Atual': 3, 'Estoque Mínimo': 1, 'Valor Unitário': 350, 'Código': 'FUR-001', 'Status': 'Disponível', 'Propriedade': 'Própria' },
   ];
   const ws = XLSX.utils.json_to_sheet(dados);
   const wb = XLSX.utils.book_new();
@@ -1900,6 +2048,7 @@ function handleImportFile(evt){
         const estoqueAtual = Number(pegarCampo(linha, 'Estoque Atual', 'Estoque', 'Quantidade', 'Qtd')) || 0;
         const estoqueMinimo = Number(pegarCampo(linha, 'Estoque Mínimo', 'Estoque Minimo', 'Minimo', 'Mínimo', 'Ponto de ressuprimento')) || 0;
         const valorUnitario = Number(pegarCampo(linha, 'Valor Unitário', 'Valor Unitario', 'Valor', 'Custo')) || null;
+        const codigo = String(pegarCampo(linha, 'Código', 'Codigo', 'Patrimônio', 'Patrimonio')).trim() || null;
 
         const localizacaoAtual = String(pegarCampo(linha, 'Localização', 'Localizacao', 'Local')).trim() || 'Almoxarifado Central';
         const statusBruto = String(pegarCampo(linha, 'Status')).trim();
@@ -1909,7 +2058,7 @@ function handleImportFile(evt){
         const tipoPropriedade = isTool ? (propriedadeBruta.toLowerCase() === 'alugada' ? 'Alugada' : 'Própria') : null;
 
         itensParaImportar.push({
-          nome, categoria, unidade, estoqueAtual, estoqueMinimo, valorUnitario,
+          nome, categoria, unidade, estoqueAtual, estoqueMinimo, valorUnitario, codigo,
           localizacaoAtual, status, tipoPropriedade, ativo: true, foto: null
         });
       });
@@ -1942,17 +2091,7 @@ function handleImportFile(evt){
    ========================================================================= */
 
 function exportarRelatorioExcel(){
-  const ini = document.getElementById('rel-data-ini').value;
-  const fim = document.getElementById('rel-data-fim').value;
-  const tipo = document.getElementById('rel-tipo').value;
-  const obra = document.getElementById('rel-obra').value;
-
-  let lista = movimentacoes.slice();
-  if (ini) lista = lista.filter(m => m.data >= ini);
-  if (fim) lista = lista.filter(m => m.data <= fim);
-  if (tipo) lista = lista.filter(m => m.tipo === tipo);
-  if (obra) lista = lista.filter(m => m.obra === obra || m.obraOrigem === obra || m.obraDestino === obra);
-
+  const lista = filtrarMovsRelatorio();
   if (lista.length === 0){
     showToast('Nenhuma movimentação para exportar com esse filtro');
     return;
@@ -1961,20 +2100,27 @@ function exportarRelatorioExcel(){
   const rotuloTipo = { entrada:'Entrada', saida:'Saída', transferencia:'Transferência', ajuste:'Ajuste' };
   const linhas = lista.map(m => {
     const item = itens.find(i => i.id === m.itemId);
+    const temValor = (m.tipo === 'entrada' || m.tipo === 'saida') && valorMov(m) > 0;
     return {
       'Tipo': rotuloTipo[m.tipo] || m.tipo,
       'Item': item ? item.nome : 'Item removido',
       'Quantidade': m.tipo === 'ajuste' ? `${m.quantidadeAnterior} → ${m.quantidadeNova}` : m.quantidade,
       'Unidade': item ? item.unidade : '',
       'Obra/Local': m.obra || m.obraDestino || '',
+      'Valor (R$)': temValor ? Number(valorMov(m).toFixed(2)) : '',
       'Responsável': m.responsavel,
       'Data': fmtDate(m.data)
     };
   });
 
-  const ws = XLSX.utils.json_to_sheet(linhas);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Movimentações');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(linhas), 'Movimentações');
+
+  const custos = calcularCustoPorObra(lista);
+  if (custos.length){
+    const linhasCusto = custos.map(c => ({ 'Obra': c.obra, 'Custo de materiais (R$)': Number(c.total.toFixed(2)) }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(linhasCusto), 'Custo por obra');
+  }
   XLSX.writeFile(wb, `relatorio-movimentacoes-${hojeStr}.xlsx`);
 }
 
@@ -2003,6 +2149,7 @@ function openItemDetail(itemId){
   const isAdmin = currentUser.role === 'admin';
   document.getElementById('btn-editar-item-detail').classList.toggle('hidden', !isAdmin);
   document.getElementById('btn-zerar-saldo').classList.toggle('hidden', !isAdmin || item.estoqueAtual <= 0);
+  document.getElementById('btn-etiqueta-item').classList.toggle('hidden', !isAdmin);
 
   const dep = calcularDepreciacao(item);
   document.getElementById('detail-patrimonio-wrap').classList.toggle('hidden', !dep);
@@ -2233,7 +2380,7 @@ async function handleSaveMovimentacao(){
         if (!ok) return;
       }
     }
-    mov = { tipo: currentTipoMov, itemId, quantidade, data, obra, responsavel };
+    mov = { tipo: currentTipoMov, itemId, quantidade, data, obra, responsavel, valorUnitario: item.valorUnitario || null };
   }
 
   const btn = document.getElementById('btn-salvar-mov');
@@ -2413,19 +2560,23 @@ function renderObrasList(){
   }).join('');
 }
 
-function renderRelatorio(){
+function filtrarMovsRelatorio(){
   const ini = document.getElementById('rel-data-ini').value;
   const fim = document.getElementById('rel-data-fim').value;
   const tipo = document.getElementById('rel-tipo').value;
   const obra = document.getElementById('rel-obra').value;
-
   let lista = movimentacoes.slice();
   if (ini) lista = lista.filter(m => m.data >= ini);
   if (fim) lista = lista.filter(m => m.data <= fim);
   if (tipo) lista = lista.filter(m => m.tipo === tipo);
   if (obra) lista = lista.filter(m => m.obra === obra || m.obraOrigem === obra || m.obraDestino === obra);
+  return lista;
+}
 
+function renderRelatorio(){
+  const lista = filtrarMovsRelatorio();
   document.getElementById('rel-total').textContent = lista.length;
+  renderCustoPorObra(lista);
 
   const wrap = document.getElementById('lista-relatorio');
   if (lista.length === 0){
@@ -2433,6 +2584,288 @@ function renderRelatorio(){
     return;
   }
   wrap.innerHTML = lista.map(m => renderHistoryRow(m, true)).join('');
+}
+
+/* =========================================================================
+   ALERTAS DE ESTOQUE, REPOSIÇÃO/COMPRAS E CUSTO POR OBRA
+   ========================================================================= */
+
+// 'esgotado' = saldo zerado | 'baixo' = saldo no mínimo ou abaixo (mínimo > 0) | 'ok'
+function statusEstoque(item){
+  const atual = Number(item.estoqueAtual) || 0;
+  const minimo = Number(item.estoqueMinimo) || 0;
+  if (atual <= 0) return 'esgotado';
+  if (minimo > 0 && atual <= minimo) return 'baixo';
+  return 'ok';
+}
+
+function filterAlerta(valor){
+  currentAlertFilter = valor;
+  renderMateriais();
+}
+
+// Valor de uma movimentação: usa o valor unitário gravado no momento da
+// movimentação (histórico fiel); se for antiga, cai no valor atual do item.
+function valorMov(m){
+  const item = itens.find(i => i.id === m.itemId);
+  const unit = Number(m.valorUnitario) || Number(item && item.valorUnitario) || 0;
+  return unit * (Number(m.quantidade) || 0);
+}
+
+function calcularCustoPorObra(listaMovs){
+  const mapa = {};
+  listaMovs.filter(m => m.tipo === 'saida').forEach(m => {
+    const k = m.obra || 'Sem obra informada';
+    mapa[k] = (mapa[k] || 0) + valorMov(m);
+  });
+  return Object.entries(mapa).map(([obra, total]) => ({ obra, total })).sort((a, b) => b.total - a.total);
+}
+
+function renderCustoPorObra(lista){
+  const box = document.getElementById('rel-custo-obra');
+  if (!box) return;
+  const custos = calcularCustoPorObra(lista);
+  if (custos.length === 0){ box.innerHTML = ''; return; }
+  const total = custos.reduce((s, c) => s + c.total, 0);
+  let html = '<div class="obra-dash-group"><h4>Custo de materiais por obra (saídas do filtro)</h4>';
+  html += custos.map(c => `
+    <div class="obra-dash-row"><div class="od-name">${escapeHtml(c.obra)}</div><div class="od-qty">${c.total > 0 ? formatarMoeda(c.total) : '—'}</div></div>`).join('');
+  html += `<div class="obra-dash-row" style="background:var(--primary-tint);border-color:transparent;"><div class="od-name">Total</div><div class="od-qty">${total > 0 ? formatarMoeda(total) : '—'}</div></div>`;
+  if (total === 0) html += '<div class="empty-state" style="padding:8px;">Preencha o valor unitário dos itens para calcular o custo.</div>';
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+// Itens esgotados/baixos + quantidade sugerida pra comprar (até o "estoque ideal"
+// do item; se não tiver, até 2× o mínimo).
+function itensParaRepor(){
+  return itens
+    .filter(i => i.ativo !== false && statusEstoque(i) !== 'ok')
+    .map(i => {
+      const atual = Number(i.estoqueAtual) || 0;
+      const minimo = Number(i.estoqueMinimo) || 0;
+      const meta = Number(i.estoqueIdeal) > 0 ? Number(i.estoqueIdeal) : minimo * 2;
+      const sugerido = Math.max(0, Math.round((meta - atual) * 100) / 100);
+      const custo = i.valorUnitario > 0 && sugerido > 0 ? sugerido * i.valorUnitario : null;
+      return { item: i, status: statusEstoque(i), sugerido, custo };
+    })
+    .sort((a, b) => a.status === b.status ? a.item.nome.localeCompare(b.item.nome, 'pt-BR') : (a.status === 'esgotado' ? -1 : 1));
+}
+
+function renderReposicao(){
+  const box = document.getElementById('wrap-reposicao');
+  if (!box) return;
+  const lista = itensParaRepor();
+  box.classList.toggle('hidden', lista.length === 0);
+  if (lista.length === 0){ closeReposicao(); return; }
+
+  const nEsg = lista.filter(x => x.status === 'esgotado').length;
+  const nBaixo = lista.length - nEsg;
+  const totalCusto = lista.reduce((s, x) => s + (x.custo || 0), 0);
+  const partes = [];
+  if (nEsg) partes.push(`${nEsg} esgotado${nEsg > 1 ? 's' : ''}`);
+  if (nBaixo) partes.push(`${nBaixo} com estoque baixo`);
+  const resumo = partes.join(' · ') + (totalCusto > 0 ? ` · custo estimado ${formatarMoeda(totalCusto)}` : '');
+
+  document.getElementById('reposicao-titulo').textContent =
+    `${lista.length} ${lista.length === 1 ? 'item precisa' : 'itens precisam'} de reposição`;
+  document.getElementById('reposicao-resumo').textContent = resumo;
+  document.getElementById('reposicao-resumo-modal').textContent = resumo;
+  document.getElementById('lista-reposicao').innerHTML = lista.map(x => `
+    <div class="repo-row ${x.status}">
+      <div>
+        <div class="od-name">${escapeHtml(x.item.nome)}</div>
+        <div class="od-sub">${x.status === 'esgotado' ? 'Esgotado' : 'Estoque baixo'} · atual ${x.item.estoqueAtual} / mín. ${x.item.estoqueMinimo} ${escapeHtml(x.item.unidade)}</div>
+      </div>
+      <div class="repo-qty"><b>${x.sugerido > 0 ? 'Comprar ' + x.sugerido + ' ' + escapeHtml(x.item.unidade) : 'Defina o mínimo'}</b>${x.custo ? `<small>≈ ${formatarMoeda(x.custo)}</small>` : ''}</div>
+    </div>`).join('');
+}
+
+function openReposicao(){ document.getElementById('modal-reposicao').classList.remove('hidden'); }
+function closeReposicao(){ document.getElementById('modal-reposicao').classList.add('hidden'); }
+
+function exportarListaCompras(){
+  const lista = itensParaRepor();
+  if (lista.length === 0){ showToast('Nada para repor agora'); return; }
+  const linhas = lista.map(x => ({
+    'Item': x.item.nome,
+    'Categoria': x.item.categoria,
+    'Situação': x.status === 'esgotado' ? 'Esgotado' : 'Estoque baixo',
+    'Estoque atual': x.item.estoqueAtual,
+    'Estoque mínimo': x.item.estoqueMinimo,
+    'Qtd sugerida': x.sugerido,
+    'Unidade': x.item.unidade,
+    'Valor unitário (R$)': x.item.valorUnitario || '',
+    'Custo estimado (R$)': x.custo ? Number(x.custo.toFixed(2)) : ''
+  }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(linhas), 'Lista de compras');
+  XLSX.writeFile(wb, `lista-de-compras-${hojeStr}.xlsx`);
+}
+
+function enviarListaComprasWhatsApp(){
+  const lista = itensParaRepor();
+  if (lista.length === 0){ showToast('Nada para repor agora'); return; }
+  const linhas = lista.map(x =>
+    `• ${x.item.nome}: ${x.status === 'esgotado' ? 'ESGOTADO' : 'baixo'} (atual ${x.item.estoqueAtual}, mín. ${x.item.estoqueMinimo}) → comprar ${x.sugerido} ${x.item.unidade}`);
+  const texto = `*Lista de compras — Almoxarifado BENG* (${fmtDate(hojeStr)})\n` + linhas.join('\n');
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}
+
+/* =========================================================================
+   QR CODE / CÓDIGO DE BARRAS — leitura pela câmera ou leitor USB, e etiquetas
+   ========================================================================= */
+
+let html5Scanner = null;
+let scannerLocked = false;
+
+function loadScriptOnce(url){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function openScanner(){
+  document.getElementById('modal-scanner').classList.remove('hidden');
+  const manual = document.getElementById('scanner-manual');
+  manual.value = '';
+  setTimeout(() => manual.focus(), 300); // leitor USB já cai direto no campo
+  const status = document.getElementById('scanner-status');
+  scannerLocked = false;
+
+  if (typeof Html5Qrcode === 'undefined'){
+    try { await loadScriptOnce('https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'); } catch (e) {}
+  }
+  if (typeof Html5Qrcode === 'undefined'){
+    status.textContent = 'Câmera indisponível (biblioteca não carregou). Use o campo abaixo ou um leitor USB.';
+    return;
+  }
+  try {
+    html5Scanner = new Html5Qrcode('scanner-reader');
+    await html5Scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 240, height: 240 } },
+      (texto) => onScanSuccess(texto),
+      () => {}
+    );
+    status.textContent = 'Aponte a câmera para o QR code ou código de barras.';
+  } catch (err){
+    console.error(err);
+    status.textContent = 'Não consegui abrir a câmera (permissão negada?). Use o campo abaixo ou um leitor USB.';
+  }
+}
+
+async function stopScanner(){
+  if (html5Scanner){
+    try { await html5Scanner.stop(); } catch (e) {}
+    try { html5Scanner.clear(); } catch (e) {}
+    html5Scanner = null;
+  }
+}
+
+async function closeScanner(){
+  await stopScanner();
+  document.getElementById('modal-scanner').classList.add('hidden');
+}
+
+function handleManualScan(){
+  const v = document.getElementById('scanner-manual').value.trim();
+  if (v) onScanSuccess(v);
+}
+
+function buscarItemPorCodigo(codigo){
+  const c = String(codigo).trim().toLowerCase();
+  return itens.find(i => i.ativo !== false && ((i.codigo || '').toLowerCase() === c || i.id.toLowerCase() === c)) || null;
+}
+
+async function onScanSuccess(codigo){
+  if (scannerLocked) return;
+  scannerLocked = true;
+  const item = buscarItemPorCodigo(codigo);
+  await closeScanner();
+
+  if (!item){
+    if (currentUser.role === 'admin' && confirm(`O código "${codigo}" não está cadastrado. Cadastrar um novo item com esse código?`)){
+      goTo('materiais');
+      openItemModal();
+      document.getElementById('item-codigo').value = codigo;
+    } else {
+      showToast('Código não encontrado');
+    }
+    return;
+  }
+  usarItemEscaneado(item);
+}
+
+// Leva direto para a Movimentação com o item já selecionado.
+function usarItemEscaneado(item){
+  goTo('movimentacao');
+  const isTool = item.categoria === 'Ferramenta' || item.categoria === 'Equipamento';
+  if (currentTipoMov === 'transferencia' && !isTool) setTipoMov('saida');
+  populateMovItemSelect();
+  document.getElementById('mov-item').value = item.id;
+  handleMovItemChange();
+  showToast(`${item.nome} — em estoque: ${item.estoqueAtual} ${item.unidade}`);
+  setTimeout(() => {
+    const q = document.getElementById('mov-qtd');
+    if (q && q.offsetParent !== null) q.focus();
+  }, 250);
+}
+
+function codigoDoItem(item){ return item.codigo || item.id; }
+
+function gerarQrSvg(texto){
+  if (typeof qrcode === 'undefined') return null;
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(String(texto));
+    qr.make();
+    const n = qr.getModuleCount();
+    let path = '';
+    for (let r = 0; r < n; r++){
+      for (let c = 0; c < n; c++){
+        if (qr.isDark(r, c)) path += `M${c},${r}h1v1h-1z`;
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
+
+function etiquetaHtml(item){
+  const svg = gerarQrSvg(codigoDoItem(item)) || '';
+  return `<div class="et"><div class="qr">${svg}</div><div class="tx"><b>${escapeHtml(item.nome)}</b><span>${escapeHtml(codigoDoItem(item))}</span><small>BENG · Almoxarifado</small></div></div>`;
+}
+
+function abrirJanelaEtiquetas(lista){
+  if (typeof qrcode === 'undefined'){ showToast('Gerador de QR indisponível (sem internet?)'); return; }
+  const w = window.open('', '_blank');
+  if (!w){ showToast('Permita pop-ups para imprimir as etiquetas'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Etiquetas QR</title><style>
+    body{font-family:Arial,sans-serif;margin:12px}
+    .grid{display:flex;flex-wrap:wrap;gap:8px}
+    .et{width:7.2cm;height:3cm;border:1px dashed #999;display:flex;align-items:center;gap:8px;padding:6px;box-sizing:border-box;page-break-inside:avoid}
+    .qr{width:2.4cm;height:2.4cm;flex-shrink:0}.qr svg{width:100%;height:100%}
+    .tx{display:flex;flex-direction:column;overflow:hidden;font-size:11px;line-height:1.25}
+    .tx b{font-size:12px}.tx span{font-size:9px;color:#444;word-break:break-all}.tx small{font-size:8px;color:#777;margin-top:3px}
+    @media print{.noprint{display:none}}
+  </style></head><body><p class="noprint"><button onclick="window.print()">Imprimir etiquetas</button></p><div class="grid">${lista.map(etiquetaHtml).join('')}</div></body></html>`);
+  w.document.close();
+}
+
+function abrirEtiquetaItem(){
+  const item = itens.find(i => i.id === currentDetailItemId);
+  if (item) abrirJanelaEtiquetas([item]);
+}
+
+function imprimirEtiquetasLote(){
+  const lista = itens.filter(i => i.ativo !== false).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  if (lista.length === 0){ showToast('Nenhum item para gerar etiquetas'); return; }
+  abrirJanelaEtiquetas(lista);
 }
 
 /* =========================================================================
@@ -2524,11 +2957,22 @@ document.getElementById('modal-item-detail').addEventListener('click', function(
 document.getElementById('modal-config').addEventListener('click', function(e){
   if (e.target === this) closeConfig();
 });
+document.getElementById('modal-scanner').addEventListener('click', function(e){
+  if (e.target === this) closeScanner();
+});
+document.getElementById('modal-reposicao').addEventListener('click', function(e){
+  if (e.target === this) closeReposicao();
+});
 
 // Preenche as três instâncias da logo a partir da constante base64
 document.querySelectorAll('#logo-login, #logo-topbar, #logo-print, #logo-sidebar').forEach(img => {
   img.src = LOGO_BENG;
 });
+
+// App instalável (PWA): registra o service worker só em https/localhost.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
 
 <!-- =========================================================================
